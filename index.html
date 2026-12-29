@@ -436,7 +436,7 @@ function showFolder(d,node){
  $("#crumb").textContent=(node&&node.path)||d.path||d.title||"";
  setOrig(d.url);
  const title=(node&&node.name)||d.title||"";
- let html="<h1>"+esc(title)+"</h1>";
+ let html="<h1>"+esc(title)+'</h1><div class="row" style="margin-bottom:12px"><button id="collectBtn">모아서 보기</button></div>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
  const visible=kids.filter(c=>{if(c.type==="folder")return true;const base=c.name.replace(/\.(md|txt)$/i,"");return !kids.some(f=>f.type==="folder"&&f.name===base)});
@@ -448,6 +448,23 @@ function showFolder(d,node){
  }
  $("#inner").innerHTML=html;
  visible.forEach((c,i)=>{const el=document.querySelector('[data-child="'+i+'"]');if(el)el.onclick=()=>openNode(c)});
+ const cb=document.querySelector("#collectBtn");
+ if(cb&&node)cb.onclick=async()=>{cb.textContent="불러오는 중…";try{let data=cacheGet("folder_"+node.id);if(!data){data=await api("folder",{id:node.id});cacheSet("folder_"+node.id,data)}showCollect(data,node)}catch(e){cb.textContent="실패: "+e.message}};
+ $("#doc").scrollTop=0;
+}
+
+function showCollect(d,node){
+ const items=d.items||[];
+ let html="<h1>"+esc(node.name)+'</h1><div class="row" style="margin-bottom:12px"><button id="listBtn">목록으로</button></div>';
+ items.forEach((it,idx)=>{
+  html+='<section class="folderItem"><div class="fiHead"><span class="path">'+esc((it.path||it.title||"").split("/").pop().replace(/\.(md|txt)$/i,""))+"</span></div>";
+  if(it.type==="sheet")html+=sheetHtml(it,"f"+idx);else html+=renderMarkdown(it.markdown||"");
+  if(idx<items.length-1)html+="<hr>";
+  html+="</section>";
+ });
+ $("#inner").innerHTML=html;
+ items.forEach((it,idx)=>{if(it.type==="sheet")bindSheet(it,"f"+idx)});
+ const lb=document.querySelector("#listBtn");if(lb)lb.onclick=()=>openNode(node);
  $("#doc").scrollTop=0;
 }
 async function openNode(node,keepScroll,force){
