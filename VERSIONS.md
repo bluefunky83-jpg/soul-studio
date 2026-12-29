@@ -31,3 +31,14 @@
 - 기능/디자인 분리: 스타일 식별자 .docBody .sheetView .sheetTabs .sheetTemplateBar .sheetBody .sheetTable .accordionTable .accordionRow .accordionTitle .accordionDetail .groupHead. 폰트·크기·행간·간격·색상은 CSS만으로 조정 가능.
 - 원본 Docs/Sheets·폴더 구조·자동 색인 변경 없음.
 - 검수: JS 문법 검사, 헤드리스 크로미엄 데모에서 아코디언 동시 펼침 확인.
+
+## v0.6 (2026-12-30)
+- 디자인 전면 개편(스타일 전용). `<script>` 블록은 v0.5와 바이트 동일 — JS 로직·Code.gs·sw.js·manifest.json·아이콘·localStorage 키·SHEET_TEMPLATE(_OVERRIDES)·트리 규칙·KoPub 폰트 로딩 무변경. 스타일 식별자(.docBody .sheetView .sheetTabs .sheetTemplateBar .sheetBody .sheetTable .accordionTable .accordionRow .accordionTitle .accordionDetail .groupHead)와 ID/data-* 그대로 유지.
+- 팔레트: 다크 본문 #141517·사이드바 #191a1d·패널 #202226·보더 #2b2d32·텍스트 #e6e7ea·보조 #8b909a·포인트 #6ea8fe / 라이트 본문 #fff·사이드바 #f7f7f5·보더 #e5e5e2·포인트 #1a6fc4. CSS 변수 + `html[data-theme=light]` 2모드.
+- 사이드바: `작업실` 헤더 + 모드 배지, 새로고침·데모·설정 고스트 아이콘 툴바, 트리 항목 32px·호버·선택 좌측 2px 포인트 라인, `▸/▾` 글자 대신 단색 SVG 셰브론(펼침 상태에 따라 회전, CSS `:has`만 사용).
+- 상단 바: 브레드크럼 정돈, 글자 배율·테마(다크/라이트 상태별 해/달 아이콘)·원본 열기 슬림 툴바, 모바일 `목차` 버튼.
+- 문서 본문: 제목/문단/리스트 리듬 재조정, 인용구는 뉴트럴 배경 + 좌측 3px 선, 콜아웃은 은은한 배경 + 좌측 3px 강조선, 표는 헤더 배경 + 가로 구분선 위주(노션 스타일)와 가로 스크롤 래퍼 유지.
+- 폴더 보기: `모아서 보기` + 항상 모아보기 체크박스(커스텀 체크) 한 줄 툴바, 하위 항목은 구분선 리스트 + 우측 셰브론. 모아보기에서 항목 머리글과 겹치는 시트/문서 첫 h1 숨김.
+- 시트 뷰: `.sheetTabs` 하단 보더 탭 바(활성 탭 소프트 필), `.sheetTemplateBar`와 `All/플롯별 보기`는 콤팩트 세그먼트 컨트롤. 아코디언 표는 제목 밑줄 제거 → 셰브론 회전 인디케이터 + 행 호버, 상세는 패널 배경 + 좌측 포인트 라인 + `dt/dd` 2열 그리드. `.groupHead`는 포인트 바 + 개수 배지.
+- 설정 모달: 여백·라벨 정돈, 입력 포커스 링, `저장 후 연결`(포인트 채움)·`데모로 돌아가기`(보조) 위계.
+- 검증: 헤드리스 Chromium 데모에서 데스크톱(1440)·모바일(390) × 다크/라이트 × 문서/폴더/시트(일반·아코디언 펼침·플롯별)·설정 모달·글자 130% 렌더링 확인, 콘솔 오류 0, 페이지 가로 스크롤 0.
