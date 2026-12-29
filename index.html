@@ -227,7 +227,7 @@ async function api(action,params){
 }
 function renderTree(node,container,depth){
  const wrap=document.createElement("div");wrap.className="node";
- const item=document.createElement("div");item.className="item";item.title=node.path||node.name;
+ const item=document.createElement("div");item.className="item";item.title=node.name.replace(/\.(md|txt)$/i,"");
  const hasKids=node.children&&node.children.length;
  const arrow=document.createElement("span");arrow.className="arrow";arrow.textContent=hasKids?(depth===0?"▾":"▸"):"";
  item.appendChild(arrow);
