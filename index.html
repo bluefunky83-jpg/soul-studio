@@ -232,7 +232,7 @@ function renderTree(node,container,depth){
  const arrow=document.createElement("span");arrow.className="arrow";arrow.textContent=hasKids?(depth===0?"▾":"▸"):"";
  item.appendChild(arrow);
  const ic=document.createElement("span");ic.innerHTML=iconFor(node);item.appendChild(ic);
- const nm=document.createElement("span");nm.className="nm";nm.textContent=node.name;item.appendChild(nm);
+ const nm=document.createElement("span");nm.className="nm";nm.textContent=node.name.replace(/\.(md|txt)$/i,"");item.appendChild(nm);
  wrap.appendChild(item);
  let kids=null;
  if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.filter(c=>{if(c.type==="folder")return true;const base=c.name.replace(/\.(md|txt)$/i,"");return !node.children.some(f=>f.type==="folder"&&f.name===base)}).forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
