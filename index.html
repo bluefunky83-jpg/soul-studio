@@ -227,12 +227,12 @@ async function api(action,params){
 }
 function renderTree(node,container,depth){
  const wrap=document.createElement("div");wrap.className="node";
- const item=document.createElement("div");item.className="item";item.title=node.name.replace(/\.(md|txt)$/i,"");
+ const item=document.createElement("div");item.className="item";item.title=node.name.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"");
  const hasKids=node.children&&node.children.length;
  const arrow=document.createElement("span");arrow.className="arrow";arrow.textContent=hasKids?(depth===0?"▾":"▸"):"";
  item.appendChild(arrow);
  const ic=document.createElement("span");ic.innerHTML=iconFor(node);item.appendChild(ic);
- const nm=document.createElement("span");nm.className="nm";nm.textContent=node.name.replace(/\.(md|txt)$/i,"");item.appendChild(nm);
+ const nm=document.createElement("span");nm.className="nm";nm.textContent=node.name.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"");item.appendChild(nm);
  wrap.appendChild(item);
  let kids=null;
  if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.filter(c=>{if(c.type==="folder")return true;const base=c.name.replace(/\.(md|txt)$/i,"");return !node.children.some(f=>f.type==="folder"&&f.name===base)}).forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
