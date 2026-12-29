@@ -436,7 +436,7 @@ function showFolder(d,node){
  $("#crumb").textContent=(node&&node.path)||d.path||d.title||"";
  setOrig(d.url);
  const title=(node&&node.name)||d.title||"";
- let html="<h1>"+esc(title)+'</h1><div class="row" style="margin-bottom:12px"><button id="collectBtn">모아서 보기</button></div>';
+ let html="<h1>"+esc(title)+'</h1><div class="row" style="margin-bottom:12px"><button id="collectBtn">모아서 보기</button><label class="muted" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="collectPref" style="height:auto"> 이 폴더는 항상 모아서 보기</label></div>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
  const visible=kids.filter(c=>{if(c.type==="folder")return true;const base=c.name.replace(/\.(md|txt)$/i,"");return !kids.some(f=>f.type==="folder"&&f.name===base)});
@@ -448,11 +448,14 @@ function showFolder(d,node){
  }
  $("#inner").innerHTML=html;
  visible.forEach((c,i)=>{const el=document.querySelector('[data-child="'+i+'"]');if(el)el.onclick=()=>openNode(c)});
+ const cp=document.querySelector("#collectPref");if(cp&&node){cp.checked=!!collectPref(node.id);cp.onchange=()=>setCollectPref(node.id,cp.checked)}
  const cb=document.querySelector("#collectBtn");
  if(cb&&node)cb.onclick=async()=>{cb.textContent="불러오는 중…";try{let data=cacheGet("folder_"+node.id);if(!data){data=await api("folder",{id:node.id});cacheSet("folder_"+node.id,data)}showCollect(data,node)}catch(e){cb.textContent="실패: "+e.message}};
  $("#doc").scrollTop=0;
 }
 
+function collectPref(id){try{return JSON.parse(localStorage.getItem("collectFolders")||"{}")[id]}catch(e){return false}}
+function setCollectPref(id,v){try{const o=JSON.parse(localStorage.getItem("collectFolders")||"{}");if(v)o[id]=1;else delete o[id];localStorage.setItem("collectFolders",JSON.stringify(o))}catch(e){}}
 function showCollect(d,node){
  const items=d.items||[];
  let html="<h1>"+esc(node.name)+'</h1><div class="row" style="margin-bottom:12px"><button id="listBtn">목록으로</button></div>';
@@ -480,6 +483,7 @@ async function openNode(node,keepScroll,force){
   if(node.type==="folder"){
    const sib=node._parent&&(node._parent.children||[]).find(c=>c.type!=="folder"&&c.name.replace(/\.(md|txt)$/i,"")===node.name);
    showFolder({title:node.name,path:node.path,url:"",body:""},node);
+   if(collectPref(node.id)){const b=document.querySelector("#collectBtn");if(b)b.click()}
    if(sib){(async()=>{try{let d=cacheGet("doc_"+sib.id);if(!d){d=await api("doc",{id:sib.id});cacheSet("doc_"+sib.id,d)}if(currentNode===node&&d.markdown){const md=d.markdown.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();const slot=document.querySelector("#folderBody");if(slot&&md)slot.innerHTML=renderMarkdown(md)}}catch(e){}})()}
    return;
   }
