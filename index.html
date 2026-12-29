@@ -437,7 +437,7 @@ function showFolder(d,node){
  setOrig(d.url);
  const title=(node&&node.name)||d.title||"";
  let html="<h1>"+esc(title)+"</h1>";
- if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
+ html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
  const visible=kids.filter(c=>{if(c.type==="folder")return true;const base=c.name.replace(/\.(md|txt)$/i,"");return !kids.some(f=>f.type==="folder"&&f.name===base)});
  if(!visible.length)html+='<p class="muted">하위 문서가 없습니다.</p>';
@@ -462,9 +462,9 @@ async function openNode(node,keepScroll,force){
   }
   if(node.type==="folder"){
    const sib=node._parent&&(node._parent.children||[]).find(c=>c.type!=="folder"&&c.name.replace(/\.(md|txt)$/i,"")===node.name);
-   let body="";
-   if(sib){try{let d=cacheGet("doc_"+sib.id);if(!d){d=await api("doc",{id:sib.id});cacheSet("doc_"+sib.id,d)}body=d.markdown||""}catch(e){}}
-   showFolder({title:node.name,path:node.path,url:"",body},node);return;
+   showFolder({title:node.name,path:node.path,url:"",body:""},node);
+   if(sib){(async()=>{try{let d=cacheGet("doc_"+sib.id);if(!d){d=await api("doc",{id:sib.id});cacheSet("doc_"+sib.id,d)}if(currentNode===node&&d.markdown){const md=d.markdown.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();const slot=document.querySelector("#folderBody");if(slot&&md)slot.innerHTML=renderMarkdown(md)}}catch(e){}})()}
+   return;
   }
   const action=node.type==="sheet"?"sheet":"doc";
   const key=action+"_"+node.id;
