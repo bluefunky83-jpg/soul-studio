@@ -16,5 +16,18 @@
 - 미검증: 실제 Apps Script 배포·실데이터 연결(사용자 계정 필요).
 
 ## v0.3 (2026-12-29)
-- 앱 표시 이름을 `AI작업방`으로 변경: `<title>`, 좌측 상단 제목, 기본 브레드크럼, README·Code.gs 머리말.
-- 저장소·URL `/soul-studio/`와 localStorage 키(`dwv_api`, `dwv_token`, `dwv_theme`, `dwv_fs`) 유지 — 기존 연결 설정 재입력 불필요.
+- 캐시: 트리·문서·시트·폴더 모아보기를 localStorage에 캐시, 새로고침 버튼을 누를 때만 재조회. 연결 정보 변경 시 캐시 비움.
+- 설정 패널: URL·토큰 입력줄을 상단에서 설정 모달 안으로 이동, 평소에는 안 보임.
+- 항목별 아이콘: 이름 키워드(완료/보류/소설/PDF/성장노트/작업실 등)별 단색 SVG 매핑.
+- 본문 스타일: 제목 확대, 인용 블록 색 배경, 콜아웃 좌측 강조선·여백 다듬기.
+- 검수: JS 문법 검사 통과, 헤드리스 크로미엄 스크린샷(문서/설정 모달) 확인.
+
+## v0.4 (2026-12-30 새벽 보관)
+- 작업실_변환본 공식 연결, KoPub 웹폰트, 트리 접두사·확장자 숨김, 캐시 후 최신 교체, 소제목 위 간격 조정 상태 보관.
+
+## v0.5 (2026-12-30)
+- 시트 조회 템플릿 2종: 일반 표 / 아코디언 표(제목 클릭 시 행 아래 상세 펼침, 기본 접힘, 동시 펼침 가능, 별도 상세 페이지·뒤로가기 없음).
+- 기존 All/플롯별 보기 그룹 유지. 표시 열·제목 열·상세 열은 SHEET_TEMPLATE / SHEET_TEMPLATE_OVERRIDES 설정으로 분리(씬리스트·타임라인 전용 설정 포함).
+- 기능/디자인 분리: 스타일 식별자 .docBody .sheetView .sheetTabs .sheetTemplateBar .sheetBody .sheetTable .accordionTable .accordionRow .accordionTitle .accordionDetail .groupHead. 폰트·크기·행간·간격·색상은 CSS만으로 조정 가능.
+- 원본 Docs/Sheets·폴더 구조·자동 색인 변경 없음.
+- 검수: JS 문법 검사, 헤드리스 크로미엄 데모에서 아코디언 동시 펼침 확인.

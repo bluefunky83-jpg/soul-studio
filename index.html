@@ -46,6 +46,19 @@ a{color:inherit;text-decoration:underline;text-decoration-color:var(--muted);tex
 .inner code{background:var(--panel);padding:1px 5px;border-radius:2px}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .chip{border-radius:2px}.chip.on{background:var(--sel);border-color:var(--accent)}
+/* 조회 템플릿 스타일 식별자: 디자인 수정은 이 블록과 위 .inner 규칙만 조정 */
+.sheetView{}
+.sheetTabs{}
+.sheetTemplateBar{}
+.sheetBody{}
+.sheetTable{}
+.sheetTable .colTitle{white-space:normal;min-width:180px}
+.accordionTitle{border:none;height:auto;padding:0;text-align:left;white-space:normal;text-decoration:underline;text-underline-offset:3px}
+.accordionDetail td{white-space:normal;background:var(--panel)}
+.accordionDetail dl{margin:0;display:grid;grid-template-columns:max-content 1fr;gap:4px 12px}
+.accordionDetail dt{color:var(--muted)}
+.accordionDetail dd{margin:0;white-space:pre-wrap}
+.docBody{}
 .groupHead{font-size:1.15em;font-weight:700;margin:22px 0 6px}
 .groupHead .cnt{color:var(--muted);font-size:.85em;font-weight:400}
 .folderItem{margin-bottom:8px}.childList{margin-top:8px}.childRow{display:flex;align-items:center;gap:8px;padding:7px 4px;cursor:pointer;border-radius:4px}.childRow:hover{background:var(--hover)}.childRow .nm{font-size:1.02em}
@@ -170,7 +183,7 @@ const DEMO_DOCS={
  "demo-md":{title:"메모.md",path:"작업실_시안/영혼_리메이크/아이디어노트/메모.md",url:"",markdown:"# 메모\n\n마크다운 파일도 같은 뷰어로 읽힙니다.\n\n`코드` 표시도 됩니다."}
 };
 const DEMO_SHEET={title:"타임라인 샘플",path:"작업실_시안/영혼_리메이크/설정/타임라인 샘플",url:"",sheets:[
- {name:"타임라인",rows:[["플롯","시기","사건","비고"],["출생","봄","연이 출생",""],["출생","여름","문옥 출생",""],["출생","가을","소담 출생",""],["죽음","봄","유하 사고","서찰"],["죽음","겨울","빈자리",""]]},
+ {name:"타임라인",rows:[["순서","날짜","씬 제목","플롯","상태","상세 내용"],["1","봄","연이 출생","출생","확정","첫 장면 상세"],["2","여름","문옥 출생","출생","확정",""],["3","봄","유하 사고","죽음","검토","서찰 장면 상세"]]},
  {name:"인물",rows:[["이름","향기"],["연이","벚꽃"],["유하","서책방 우디"],["유성","편백"]]}
 ]};
 let apiUrl=localStorage.getItem("dwv_api")||"";
@@ -297,7 +310,7 @@ function splitTableRow(r){
  cells.push(cur.trim());return cells;
 }
 function tableHtml(rows){
- let t='<div class="tableWrap"><table>';
+ let t='<div class="tableWrap sheetTable"><table>';
  rows.forEach((r,ri)=>{
   const tag=ri===0?"th":"td";
   t+="<tr>"+r.map(c=>"<"+tag+">"+mdInline(String(c??""))+"</"+tag+">").join("")+"</tr>";
@@ -356,15 +369,62 @@ function setOrig(url){
 function showDoc(d){
  $("#crumb").textContent=d.path||d.title||"";
  setOrig(d.url);
- $("#inner").innerHTML=renderMarkdown(d.markdown||"");
+ $("#inner").innerHTML='<div class="docBody">'+renderMarkdown(d.markdown||"")+"</div>";
  $("#doc").scrollTop=0;
 }
-const GROUP_COLS=["플롯","구분","챕터","분류","그룹"];
-function sheetBodyHtml(rows,groupMode){
+const GROUP_COLS=["플롯","플롯 구분","구분","챕터","분류","그룹"];
+/* 시트 템플릿 설정: 열 이름으로 표시 열/제목 열/상세 열을 구분한다.
+   특정 시트 전용 설정은 SHEET_TEMPLATE_OVERRIDES에 제목 기준으로 추가한다. */
+const SHEET_TEMPLATE={
+ titleCols:["씬 제목","제목","내용","사건","이름"],
+ detailCols:["상세 내용","상세","작업 메모","메모","비고","설명"],
+ summaryCols:["순서","날짜","년도","시기","씬 제목","제목","내용","사건","이름","플롯","플롯 구분","구분","분류","상태","작업상태","장소","회차"]
+};
+const SHEET_TEMPLATE_OVERRIDES={
+ "씬리스트":{titleCols:["내용"],summaryCols:["회차","내용","플롯 구분","작업상태","장소"],detailCols:["작업 메모"]},
+ "타임라인":{titleCols:["내용"],summaryCols:["년도","내용","분류"],detailCols:[]}
+};
+function sheetTemplateFor(title,header){
+ const o=SHEET_TEMPLATE_OVERRIDES[title]||{};
+ const pick=(names)=>names.map(n=>header.indexOf(n)).filter(i=>i>=0);
+ let titleIdx=pick(o.titleCols||SHEET_TEMPLATE.titleCols)[0];
+ if(titleIdx===undefined)titleIdx=0;
+ let summary=pick(o.summaryCols||SHEET_TEMPLATE.summaryCols);
+ if(!summary.length)summary=header.map((_,i)=>i);
+ if(!summary.includes(titleIdx))summary=[titleIdx].concat(summary);
+ let detail=pick(o.detailCols||SHEET_TEMPLATE.detailCols).filter(i=>i!==titleIdx);
+ if(!detail.length)detail=header.map((_,i)=>i).filter(i=>!summary.includes(i));
+ return{titleIdx,summary,detail};
+}
+function accordionTableHtml(rows,title){
+ if(!rows||!rows.length)return '<p class="muted">빈 시트입니다.</p>';
+ const header=rows[0].map(c=>String(c??"").trim());
+ const cfg=sheetTemplateFor(title,header);
+ let t='<div class="tableWrap sheetTable accordionTable"><table><tr>';
+ cfg.summary.forEach(i=>{t+='<th'+(i===cfg.titleIdx?' class="colTitle"':'')+'>'+esc(header[i]||"")+'</th>'});
+ t+='</tr>';
+ rows.slice(1).forEach((r,ri)=>{
+  t+='<tr class="accordionRow">';
+  cfg.summary.forEach(i=>{
+   const v=String(r[i]??"");
+   if(i===cfg.titleIdx)t+='<td class="colTitle"><button type="button" class="accordionTitle" data-accordion-toggle aria-expanded="false">'+mdInline(v)+'</button></td>';
+   else t+='<td>'+mdInline(v)+'</td>';
+  });
+  t+='</tr><tr class="accordionDetail" hidden><td colspan="'+cfg.summary.length+'"><dl>';
+  const detailIdx=cfg.detail.length?cfg.detail:header.map((_,i)=>i).filter(i=>i!==cfg.titleIdx);
+  let any=false;
+  detailIdx.forEach(i=>{const v=String(r[i]??"").trim();if(v){any=true;t+='<dt>'+esc(header[i]||"")+'</dt><dd>'+mdInline(v)+'</dd>'}});
+  if(!any)t+='<dt>상세</dt><dd class="muted">상세 내용이 없습니다.</dd>';
+  t+='</dl></td></tr>';
+ });
+ return t+'</table></div>';
+}
+function sheetBodyHtml(rows,groupMode,template,title){
  if(!rows||!rows.length)return '<p class="muted">빈 시트입니다.</p>';
  const header=rows[0].map(c=>String(c??"").trim());
  const gi=header.findIndex(h=>GROUP_COLS.includes(h));
- if(!groupMode||gi<0)return tableHtml(rows);
+ const render=(rs)=>template==="accordion"?accordionTableHtml(rs,title):tableHtml(rs);
+ if(!groupMode||gi<0)return render(rows);
  const groups=new Map();
  rows.slice(1).forEach(r=>{
   const key=String(r[gi]??"").trim()||"(없음)";
@@ -374,30 +434,42 @@ function sheetBodyHtml(rows,groupMode){
  let html="";
  groups.forEach((gr,key)=>{
   html+='<div class="groupHead">'+esc(key)+' <span class="cnt">'+gr.length+"</span></div>";
-  html+=tableHtml([rows[0]].concat(gr));
+  html+=render([rows[0]].concat(gr));
  });
  return html;
 }
 function sheetHtml(d,uid){
  const sheets=d.sheets||[];
- let html='<h1>'+esc(d.title||"")+'</h1><div class="tabs" data-sheet-tabs="'+uid+'">';
+ let html='<div class="sheetView"><h1>'+esc(d.title||"")+'</h1><div class="tabs sheetTabs" data-sheet-tabs="'+uid+'">';
  sheets.forEach((s,idx)=>{html+='<button class="chip'+(idx===0?" on":"")+'" data-tab="'+idx+'">'+esc(s.name)+"</button>"});
- html+='</div><div class="tabs" data-sheet-view="'+uid+'" style="display:none">'
+ html+='</div><div class="tabs sheetTemplateBar" data-sheet-template="'+uid+'">'
+  +'<button class="chip on" data-template="table">일반 표</button>'
+  +'<button class="chip" data-template="accordion">아코디언 표</button></div>'
+  +'<div class="tabs" data-sheet-view="'+uid+'" style="display:none">'
   +'<button class="chip on" data-view="all">All</button>'
   +'<button class="chip" data-view="group">플롯별 보기</button></div>'
-  +'<div data-sheet-body="'+uid+'"></div>';
+  +'<div class="sheetBody" data-sheet-body="'+uid+'"></div></div>';
  return html;
 }
 function bindSheet(d,uid){
- const sheets=d.sheets||[];let tab=0,view="all";
+ const sheets=d.sheets||[];let tab=0,view="all",template="table";
  const body=document.querySelector('[data-sheet-body="'+uid+'"]');
  const viewBar=document.querySelector('[data-sheet-view="'+uid+'"]');
+ const templateBar=document.querySelector('[data-sheet-template="'+uid+'"]');
  function draw(){
   const rows=(sheets[tab]&&sheets[tab].rows)||[];
   const header=(rows[0]||[]).map(c=>String(c??"").trim());
   const hasGroup=header.some(h=>GROUP_COLS.includes(h));
   viewBar.style.display=hasGroup?"":"none";
-  body.innerHTML=sheetBodyHtml(rows,view==="group");
+  body.innerHTML=sheetBodyHtml(rows,view==="group",template,d.title||"");
+  body.querySelectorAll("[data-accordion-toggle]").forEach(btn=>{
+   btn.onclick=()=>{
+    const detail=btn.closest("tr").nextElementSibling;
+    const open=detail.hidden;
+    detail.hidden=!open;
+    btn.setAttribute("aria-expanded",open?"true":"false");
+   };
+  });
  }
  document.querySelectorAll('[data-sheet-tabs="'+uid+'"] [data-tab]').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('[data-sheet-tabs="'+uid+'"] [data-tab]').forEach(x=>x.classList.remove("on"));
@@ -406,6 +478,10 @@ function bindSheet(d,uid){
  viewBar.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
   viewBar.querySelectorAll("[data-view]").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");view=b.dataset.view;draw();
+ });
+ templateBar.querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
+  templateBar.querySelectorAll("[data-template]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");template=b.dataset.template;draw();
  });
  draw();
 }
