@@ -467,7 +467,7 @@ function showCollect(d,node){
  });
  $("#inner").innerHTML=html;
  items.forEach((it,idx)=>{if(it.type==="sheet")bindSheet(it,"f"+idx)});
- const lb=document.querySelector("#listBtn");if(lb)lb.onclick=()=>openNode(node);
+ const lb=document.querySelector("#listBtn");if(lb)lb.onclick=()=>{setCollectPref(node.id,false);openNode(node)};
  $("#doc").scrollTop=0;
 }
 async function openNode(node,keepScroll,force){
