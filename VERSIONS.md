@@ -14,3 +14,7 @@
 - 모바일 브레드크럼 2줄, 시트 가로 스크롤 래퍼, 표 셀 이스케이프, 콜아웃 멀티라인·note/tip 아이콘, 칼각 radius, 원본 URL https 검증.
 - 신규: 시트 All/플롯별 보기 그룹 뷰, 폴더 모아보기(action=folder), 문서 내 링크 내부 이동.
 - 미검증: 실제 Apps Script 배포·실데이터 연결(사용자 계정 필요).
+
+## v0.3 (2026-12-29)
+- 앱 표시 이름을 `AI작업방`으로 변경: `<title>`, 좌측 상단 제목, 기본 브레드크럼, README·Code.gs 머리말.
+- 저장소·URL `/soul-studio/`와 localStorage 키(`dwv_api`, `dwv_token`, `dwv_theme`, `dwv_fs`) 유지 — 기존 연결 설정 재입력 불필요.
