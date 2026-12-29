@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI작업방</title>
 <style>
-:root{--bg:#17181a;--panel:#1f2023;--panel2:#26272b;--text:#e8e8e8;--muted:#9a9da3;--line:#333438;--accent:#7ab8f5;--hover:#2b2c30;--sel:#2f3a46;--callout:#232a33}
-html[data-theme=light]{--bg:#fff;--panel:#f7f7f5;--panel2:#fff;--text:#222;--muted:#6b6f76;--line:#e3e3e0;--accent:#1a6fc4;--hover:#efefec;--sel:#e8f0fa;--callout:#f2f6fb}
+:root{--bg:#17181a;--panel:#1f2023;--panel2:#26272b;--text:#e8e8e8;--muted:#9a9da3;--line:#333438;--accent:#7ab8f5;--hover:#2b2c30;--sel:#2f3a46;--callout:#232a33;--quote:#2a2433;--quoteLine:#9a7ab8}
+html[data-theme=light]{--bg:#fff;--panel:#f7f7f5;--panel2:#fff;--text:#222;--muted:#6b6f76;--line:#e3e3e0;--accent:#1a6fc4;--hover:#efefec;--sel:#e8f0fa;--callout:#f2f6fb;--quote:#f4effa;--quoteLine:#8a6bb0}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--line);height:32px;padding:0 10px;cursor:pointer;white-space:nowrap;border-radius:2px}
 button:hover{background:var(--hover)}input{font:inherit;height:32px;background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:0 8px;border-radius:2px}
@@ -28,13 +28,13 @@ a{color:var(--accent)}
 #crumb{flex:1 1 180px;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #doc{flex:1;overflow:auto;padding:28px 20px}
 .inner{max-width:780px;margin:0 auto;line-height:1.75;font-size:calc(16px*var(--fs,1))}
-.inner h1{font-size:1.9em;line-height:1.3;margin:.2em 0 .6em}.inner h2{font-size:1.45em;margin:1.4em 0 .5em}.inner h3{font-size:1.18em;margin:1.2em 0 .4em}
+.inner h1{font-size:2.15em;line-height:1.25;margin:.1em 0 .55em;letter-spacing:-.02em;font-weight:800}.inner h2{font-size:1.5em;line-height:1.35;margin:1.5em 0 .45em;font-weight:750}.inner h3{font-size:1.2em;margin:1.25em 0 .4em;font-weight:700}.inner p{margin:.65em 0}.inner ul,.inner ol{margin:.5em 0;padding-left:1.4em}.inner li{margin:.3em 0}
 .tableWrap{overflow-x:auto;margin:12px 0}
 .inner table{border-collapse:collapse;width:100%;font-size:.92em}
 .inner th,.inner td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;white-space:nowrap}
 .inner th{background:var(--panel)}
-.inner blockquote{border-left:3px solid var(--line);margin:12px 0;padding:4px 14px;color:var(--muted)}
-.callout{background:var(--callout);border:1px solid var(--line);border-radius:2px;padding:12px 14px;margin:12px 0;display:flex;gap:10px}
+.inner blockquote{border-left:3px solid var(--quoteLine);background:var(--quote);margin:14px 0;padding:12px 16px;color:var(--text);border-radius:0 4px 4px 0;line-height:1.8}
+.callout{background:var(--callout);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:14px 16px;margin:14px 0;display:flex;gap:10px;line-height:1.7}
 .callout svg{flex:0 0 18px;margin-top:3px;color:var(--accent)}
 .callout .ct{flex:1;min-width:0}
 .inner hr{border:none;border-top:1px solid var(--line);margin:24px 0}
@@ -46,8 +46,12 @@ a{color:var(--accent)}
 .folderItem{margin-bottom:8px}
 .folderItem .fiHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .folderItem .fiHead .path{color:var(--muted);font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#settings{display:none;border-bottom:1px solid var(--line);padding:10px 12px;gap:8px;align-items:center;flex-wrap:wrap}
-#settings.open{display:flex}#settings input{flex:1;min-width:200px}
+#settings{display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:16px}
+#settings.open{display:flex}
+.setCard{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:16px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}
+.setCard .setHead{display:flex;align-items:center;gap:8px}.setCard .setHead .t{flex:1;font-weight:700;font-size:15px}
+.setCard label{font-size:13px;color:var(--muted)}
+.setCard input{width:100%}
 #menuBtn{display:none}
 #scrim{display:none}
 .muted{color:var(--muted);font-size:13px}
@@ -66,11 +70,11 @@ a{color:var(--accent)}
 <div id="app">
  <aside id="side">
   <div id="sideHead">
-   <div class="t">AI작업방</div>
+   <div class="t">작업실</div>
    <div class="row">
     <button id="refreshBtn">새로고침</button>
     <button id="demoBtn">데모</button>
-    <button id="setBtn">연결 설정</button>
+    <button id="setBtn">설정</button>
    </div>
    <div class="muted" id="modeLabel" style="margin-top:6px">데모 모드</div>
   </div>
@@ -80,16 +84,21 @@ a{color:var(--accent)}
  <main id="main">
   <div id="top">
    <button id="menuBtn">목차</button>
-   <div id="crumb">AI작업방</div>
+   <div id="crumb">작업실</div>
    <button id="fontBtn">글자 100%</button>
    <button id="themeBtn">라이트</button>
    <button id="origBtn" style="display:none">원본 열기</button>
   </div>
-  <div id="settings">
-   <input id="apiUrl" placeholder="Apps Script 웹앱 URL (https://script.google.com/macros/s/.../exec)">
-   <input id="apiToken" type="password" placeholder="VIEWER_TOKEN (32자 이상)" autocomplete="off">
-   <button id="saveUrl">저장 후 연결</button>
-   <button id="clearUrl">데모로 돌아가기</button>
+  <div id="settings" role="dialog" aria-label="설정">
+   <div class="setCard">
+    <div class="setHead"><span class="t">설정</span><button id="closeSettings">닫기</button></div>
+    <label>Apps Script 웹앱 URL</label>
+    <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+    <label>VIEWER_TOKEN</label>
+    <input id="apiToken" type="password" placeholder="32자 이상" autocomplete="off">
+    <div class="row"><button id="saveUrl">저장 후 연결</button><button id="clearUrl">데모로 돌아가기</button></div>
+    <div class="muted">연결 정보는 이 브라우저에만 저장됩니다. 불러온 트리·문서는 캐시되어 새로고침을 누를 때만 다시 불러옵니다.</div>
+   </div>
   </div>
   <div id="doc"><div class="inner" id="inner"></div></div>
  </main>
@@ -105,8 +114,37 @@ const ICONS={
  md:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h8l4 4v16H6z"/><path d="M9 16v-6l3 3 3-3v6"/></svg>',
  info:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
  note:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h14v18H5z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
+ check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+ pause:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M10 8v8M14 8v8"/></svg>',
+ book:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h14"/></svg>',
+ pdf:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v4h4M9 17v-4h2a1.5 1.5 0 0 1 0 3H9"/></svg>',
+ sprout:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21v-8"/><path d="M12 13C12 9 9 6 5 6c0 4 3 7 7 7Zm0-2c0-4 3-7 7-7 0 4-3 7-7 7Z"/></svg>',
+ briefcase:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="12"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18"/></svg>',
+ pencil:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5Z"/></svg>',
+ user:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>',
+ calendar:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ chart:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+ tool:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>',
+ message:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/></svg>',
+ gear:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/></svg>',
+ compass:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>',
  tip:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10c-.7.6-1 1.2-1 2H9c0-.8-.3-1.4-1-2a6 6 0 0 1 4-10z"/></svg>'
 };
+const ICON_RULES=[
+ [/완료|마감|끝난/,"check"],[/보류|대기|중단/,"pause"],
+ [/소설|리메이크|영혼|시나리오|서찰/,"book"],[/PDF|pdf/,"pdf"],
+ [/성장노트|성장|선수/,"sprout"],[/작업실|공통|회의실/,"briefcase"],
+ [/지침|가이드|사용법|안내/,"compass"],[/피드백|질문|답변|댓글/,"message"],
+ [/아이디어|낙서|메모/,"pencil"],[/캐릭터|인물|프로필/,"user"],
+ [/타임라인|일정|달력|스케줄/,"calendar"],[/보고서|현황|통계|기록/,"chart"],
+ [/설정|환경/,"gear"],[/프로그램|도구|앱|뷰어|계산기|견적/,"tool"],
+ [/기획|설계/,"compass"]
+];
+function iconFor(node){
+ const name=String(node.name||node.title||"");
+ for(const [re,key] of ICON_RULES)if(re.test(name))return ICONS[key];
+ return ICONS[node.type]||ICONS.doc;
+}
 const DEMO_TREE={name:"작업실_시안",type:"folder",id:"demo-root",path:"작업실_시안",children:[
  {name:"영혼_리메이크",type:"folder",id:"demo-novel",path:"작업실_시안/영혼_리메이크",children:[
   {name:"설정",type:"folder",id:"demo-settings",path:"작업실_시안/영혼_리메이크/설정",children:[
@@ -137,11 +175,24 @@ let currentNode=null;
 let theme=localStorage.getItem("dwv_theme")||"dark";
 let fontScale=parseInt(localStorage.getItem("dwv_fs")||"100",10);
 if(![100,110,120,130].includes(fontScale))fontScale=100;
+const CACHE_PREFIX="dwv_cache_";
+function cacheGet(key){
+ try{const raw=localStorage.getItem(CACHE_PREFIX+key);if(!raw)return null;
+ const o=JSON.parse(raw);if(o.url!==apiUrl)return null;return o.data}catch(e){return null}
+}
+function cacheSet(key,data){
+ try{localStorage.setItem(CACHE_PREFIX+key,JSON.stringify({url:apiUrl,at:Date.now(),data}))}catch(e){}
+}
+function cacheClear(){
+ Object.keys(localStorage).filter(k=>k.startsWith(CACHE_PREFIX)).forEach(k=>localStorage.removeItem(k));
+}
 function applyTheme(){document.documentElement.dataset.theme=theme;$("#themeBtn").textContent=theme==="dark"?"라이트":"다크";localStorage.setItem("dwv_theme",theme)}
 function applyFont(){document.documentElement.style.setProperty("--fs",fontScale/100);$("#fontBtn").textContent="글자 "+fontScale+"%";localStorage.setItem("dwv_fs",String(fontScale))}
 $("#themeBtn").onclick=()=>{theme=theme==="dark"?"light":"dark";applyTheme()};
 $("#fontBtn").onclick=()=>{fontScale=fontScale>=130?100:fontScale+10;applyFont()};
-$("#setBtn").onclick=()=>{$("#settings").classList.toggle("open");$("#apiUrl").value=apiUrl;$("#apiToken").value=apiToken};
+$("#setBtn").onclick=()=>{$("#settings").classList.add("open");$("#apiUrl").value=apiUrl;$("#apiToken").value=apiToken};
+$("#closeSettings").onclick=()=>$("#settings").classList.remove("open");
+$("#settings").addEventListener("click",e=>{if(e.target.id==="settings")e.target.classList.remove("open")});
 function clearBody(msg){
  currentNode=null;
  $("#inner").innerHTML='<p class="muted">'+esc(msg||"문서를 선택하세요.")+"</p>";
@@ -150,14 +201,14 @@ function clearBody(msg){
 $("#saveUrl").onclick=()=>{
  apiUrl=$("#apiUrl").value.trim();apiToken=$("#apiToken").value.trim();
  localStorage.setItem("dwv_api",apiUrl);localStorage.setItem("dwv_token",apiToken);
- demoMode=!apiUrl;clearBody("연결 중입니다. 문서를 선택하세요.");loadTree();
+ demoMode=!apiUrl;cacheClear();$("#settings").classList.remove("open");clearBody("연결 중입니다. 문서를 선택하세요.");loadTree(true);
 };
-function goDemo(){demoMode=true;loadTree()}
+function goDemo(){demoMode=true;$("#settings").classList.remove("open");loadTree()}
 $("#clearUrl").onclick=goDemo;
 $("#demoBtn").onclick=goDemo;
 $("#refreshBtn").onclick=async()=>{
- await loadTree(true);
- if(currentNode)openNode(currentNode,true);
+ await loadTree(true,true);
+ if(currentNode)openNode(currentNode,true,true);
 };
 $("#menuBtn").onclick=()=>{$("#side").classList.add("open");$("#scrim").classList.add("open")};
 $("#scrim").onclick=closeDrawer;
@@ -176,7 +227,7 @@ function renderTree(node,container,depth){
  const hasKids=node.children&&node.children.length;
  const arrow=document.createElement("span");arrow.className="arrow";arrow.textContent=hasKids?"▾":"";
  item.appendChild(arrow);
- const ic=document.createElement("span");ic.innerHTML=ICONS[node.type]||ICONS.doc;item.appendChild(ic);
+ const ic=document.createElement("span");ic.innerHTML=iconFor(node);item.appendChild(ic);
  const nm=document.createElement("span");nm.className="nm";nm.textContent=node.name;item.appendChild(nm);
  wrap.appendChild(item);
  let kids=null;
@@ -191,11 +242,14 @@ function renderTree(node,container,depth){
  };
  container.appendChild(wrap);
 }
-async function loadTree(keepCurrent){
+async function loadTree(force,keepCurrent){
  $("#modeLabel").textContent=demoMode?"데모 모드":"연결 모드";
  $("#tree").innerHTML='<div class="muted" style="padding:8px">불러오는 중…</div>';
  try{
-  const tree=demoMode?DEMO_TREE:(await api("tree")).tree;
+  let tree;
+  if(demoMode)tree=DEMO_TREE;
+  else if(!force&&(tree=cacheGet("tree")))tree=tree;
+  else{tree=(await api("tree")).tree;cacheSet("tree",tree)}
   $("#tree").innerHTML="";renderTree(tree,$("#tree"),0);
   if(!keepCurrent){
    $("#crumb").textContent=tree.path||tree.name;
@@ -397,7 +451,7 @@ function showFolder(d){
  });
  $("#doc").scrollTop=0;
 }
-async function openNode(node,keepScroll){
+async function openNode(node,keepScroll,force){
  currentNode=node;
  if(!keepScroll)$("#inner").innerHTML='<p class="muted">불러오는 중…</p>';
  try{
@@ -407,9 +461,13 @@ async function openNode(node,keepScroll){
    else showDoc(DEMO_DOCS[node.id]||{title:node.name,markdown:"# "+(node.name||"")+"\n\n데모 문서가 없습니다."});
    return;
   }
-  if(node.type==="folder")showFolder(await api("folder",{id:node.id}));
-  else if(node.type==="sheet")showSheet(await api("sheet",{id:node.id}));
-  else showDoc(await api("doc",{id:node.id}));
+  const action=node.type==="folder"?"folder":node.type==="sheet"?"sheet":"doc";
+  const key=action+"_"+node.id;
+  let data=!force?cacheGet(key):null;
+  if(!data){data=await api(action,{id:node.id});cacheSet(key,data)}
+  if(action==="folder")showFolder(data);
+  else if(action==="sheet")showSheet(data);
+  else showDoc(data);
  }catch(e){$("#inner").innerHTML='<p>불러오기 실패: '+esc(e.message)+"</p>"}
 }
 $("#inner").addEventListener("click",e=>{
