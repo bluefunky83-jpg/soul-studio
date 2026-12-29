@@ -229,13 +229,13 @@ function renderTree(node,container,depth){
  const wrap=document.createElement("div");wrap.className="node";
  const item=document.createElement("div");item.className="item";item.title=node.path||node.name;
  const hasKids=node.children&&node.children.length;
- const arrow=document.createElement("span");arrow.className="arrow";arrow.textContent=hasKids?"▾":"";
+ const arrow=document.createElement("span");arrow.className="arrow";arrow.textContent=hasKids?(depth===0?"▾":"▸"):"";
  item.appendChild(arrow);
  const ic=document.createElement("span");ic.innerHTML=iconFor(node);item.appendChild(ic);
  const nm=document.createElement("span");nm.className="nm";nm.textContent=node.name;item.appendChild(nm);
  wrap.appendChild(item);
  let kids=null;
- if(hasKids){kids=document.createElement("div");kids.className="kids";node.children.forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
+ if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
  arrow.onclick=e=>{
   e.stopPropagation();
   if(kids){const hid=kids.style.display==="none";kids.style.display=hid?"":"none";arrow.textContent=hid?"▾":"▸"}
@@ -481,13 +481,6 @@ $("#inner").addEventListener("click",e=>{
  openNode({id:a.dataset.internalId,type:a.dataset.internalType||"doc"});
 });
 applyTheme();applyFont();loadTree();
-</script>
-<script>
-if("serviceWorker" in navigator){
- window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("SW 등록 실패",e));
- });
-}
 </script>
 </body>
 </html>
