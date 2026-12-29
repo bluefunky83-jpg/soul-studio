@@ -253,7 +253,7 @@ async function loadTree(force,keepCurrent){
  try{
   let tree;
   if(demoMode)tree=DEMO_TREE;
-  else if(!force&&(tree=cacheGet("tree")))tree=tree;
+  else if(!force&&(tree=cacheGet("tree"))){tree=tree;(async()=>{try{const t=(await api("tree")).tree;cacheSet("tree",t);$("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(t,null);renderTree(t,$("#tree"),0)}catch(e){}})()}
   else{tree=(await api("tree")).tree;cacheSet("tree",tree)}
   $("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(tree,null);renderTree(tree,$("#tree"),0);
   if(!keepCurrent){
@@ -491,6 +491,7 @@ async function openNode(node,keepScroll,force){
   const action=node.type==="sheet"?"sheet":"doc";
   const key=action+"_"+node.id;
   let data=!force?cacheGet(key):null;
+  if(data&&!force){(async()=>{try{const d=await api(action,{id:node.id});cacheSet(key,d);if(currentNode&&currentNode.id===node.id){if(action==="sheet")showSheet(d);else showDoc(d)}}catch(e){}})()}
   if(!data){data=await api(action,{id:node.id});cacheSet(key,data)}
   
   else if(action==="sheet")showSheet(data);
