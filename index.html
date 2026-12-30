@@ -1176,7 +1176,7 @@ function parseTimeline(rows){
   const tags=plot?plot.split(/[,、/·•|]/).map(x=>x.trim()).filter(Boolean):[];
   tags.forEach(tg=>{if(!(tg in plotCount)){plotCount[tg]=0;plots.push(tg)}plotCount[tg]++});
   const parts=[];
-  if(derivedTitle){if(content)parts.push({label:"",html:mdInline(content)})}
+  
   detailCols.forEach(di=>{const v=String(cells[di]??"").trim();if(v)parts.push({label:header[di]||"상세",html:mdInline(v)})});
   const _parts=parts.filter(pt=>pt.label!=="내용"&&pt.label!=="상세 내용"||pt.label==="상세 내용");
   const _show=_parts.filter(pt=>pt.label!=="내용");
