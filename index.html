@@ -488,7 +488,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 /* v0.8.2 표시용 이름: 앞 정렬용 # 기호·숫자_ 접두사·확장자를 숨긴다. 원본 name·정렬 순서는 그대로 둔다. */
 function cleanName(raw){
  const orig=String(raw??"");
- let s=orig.trim().replace(/\.(md|txt)$/i,"");
+ let s=orig.trim().replace(/\.(md|txt)$/i,"").replace(/\s*\[표지\]\s*/g," ");
  let prev;
  do{prev=s;s=s.replace(/^#+\s*/,"").replace(/^\d+_\s*/,"")}while(s!==prev);
  s=s.trim();
@@ -644,7 +644,7 @@ function renderTree(node,container,depth){
  const nm=document.createElement("span");nm.className="nm";nm.textContent=cleanName(node.name);item.appendChild(nm);
  wrap.appendChild(item);
  let kids=null;
- if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.filter(c=>{if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!node.children.some(f=>f.type==="folder"&&cleanName(f.name)===base)}).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
+ if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.filter(c=>{if(c.type!=="folder"&&String(c.name||"").includes("[표지]"))return false;if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!node.children.some(f=>f.type==="folder"&&cleanName(f.name)===base)}).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
  node._arrowEl=arrow;node._kidsEl=kids||null;
  arrow.onclick=e=>{
   e.stopPropagation();
@@ -1425,7 +1425,7 @@ function showFolder(d,node){
  let html=metaRowHtml(node,true,false)+docMetaHtml(node)+'<h1>'+esc(title)+'</h1>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
- let visible=kids.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).filter(c=>{if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!kids.some(f=>f.type==="folder"&&cleanName(f.name)===base)});
+ let visible=kids.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).filter(c=>{if(c.type!=="folder"&&String(c.name||"").includes("[표지]"))return false;if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!kids.some(f=>f.type==="folder"&&cleanName(f.name)===base)});
  if(folderSort==="recent")visible=sortByRecent(visible);
  if(!visible.length)html+='<p class="muted">하위 문서가 없습니다.</p>';
  else if(grid){
