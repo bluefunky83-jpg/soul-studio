@@ -582,10 +582,10 @@ async function loadTree(force,keepCurrent){
  try{
   let tree;
   if(demoMode)tree=DEMO_TREE;
-  else if(!force&&(tree=cacheGet("tree"))){tree=tree;(async()=>{try{const t=(await api("tree")).tree;cacheSet("tree",t);if(demoMode)return;currentTree=t;$("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(t,null);renderTree(t,$("#tree"),0);renderRecent();markSelected(currentNode&&currentNode.id)}catch(e){}})()}
+  else if(!force&&(tree=cacheGet("tree"))){tree=tree;(async()=>{try{const t=(await api("tree")).tree;cacheSet("tree",t);if(demoMode)return;currentTree=t;$("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(t,null);computeLatestMods(t);renderTree(t,$("#tree"),0);renderRecent();markSelected(currentNode&&currentNode.id)}catch(e){}})()}
   else{tree=(await api("tree")).tree;cacheSet("tree",tree)}
   currentTree=tree;
-  $("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(tree,null);renderTree(tree,$("#tree"),0);renderRecent();
+  $("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(tree,null);computeLatestMods(tree);renderTree(tree,$("#tree"),0);renderRecent();
   if(!keepCurrent){
    resetNav();
    if(demoMode)openBase(findTreeNode("demo-doc-plan"));
@@ -652,7 +652,23 @@ function fmtFullDateTime(t){const d=new Date(t);const p=n=>String(n).padStart(2,
 /* v1.0 수정 시각 표시: 문서·시트는 "수정 2026.12.30 10:15", 폴더 목록은 짧게 "12.30" */
 function fmtModified(t){const d=new Date(t);const p=n=>String(n).padStart(2,"0");return "수정 "+d.getFullYear()+"."+p(d.getMonth()+1)+"."+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())}
 function fmtShortDay(t){const d=new Date(t);const p=n=>String(n).padStart(2,"0");return p(d.getMonth()+1)+"."+p(d.getDate())}
-function nodeModTs(n){const t=nodeTimes(n);return t.mod!=null?t.mod:t.cre}
+function nodeModTs(n){
+ if(!n)return null;
+ if(n._latestMod!==undefined)return n._latestMod;
+ const t=nodeTimes(n);return t.mod!=null?t.mod:t.cre;
+}
+/* v1.0.1 폴더 수정 날짜: Code.gs 수정 없이 트리를 읽은 뒤 각 폴더의 하위 모든 문서·시트·폴더 중 가장 최신 수정시각(폴더 자체 수정시각도 비교)을 폴더 노드 _latestMod에 계산 */
+function computeLatestMods(root){
+ (function walk(n){
+  const tm=nodeTimes(n);const own=tm.mod!=null?tm.mod:tm.cre;
+  let best=own!=null?own:null;
+  if(n.type==="folder"){
+   (n.children||[]).forEach(c=>{const t=walk(c);if(t!=null&&(best==null||t>best))best=t});
+  }
+  n._latestMod=best;
+  return best;
+ })(root);
+}
 function docMetaHtml(node){
  if(!node)return "";
  let n=node;if(node.id){const tn=findTreeNode(node.id);if(tn)n=tn}
@@ -1117,7 +1133,7 @@ function showFolder(d,node){
  const title=cleanName((node&&node.name)||d.title||"");
  setPageTitle(title);
  const grid=folderView==="grid";
- let html=metaRowHtml(node,true,false)+'<h1>'+esc(title)+'</h1>';
+ let html=metaRowHtml(node,true,false)+docMetaHtml(node)+'<h1>'+esc(title)+'</h1>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
  const norm=n=>n.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"").trim();let visible=kids.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).filter(c=>{if(c.type==="folder")return true;const base=norm(c.name);return !kids.some(f=>f.type==="folder"&&norm(f.name)===base)});
@@ -1217,7 +1233,7 @@ function showCollect(d,node){
  const items=d.items||[];
  const ttl=cleanName(node.name||d.title||"");
  setPageTitle(ttl);
- let html=metaRowHtml(node,true,true)+'<h1>'+esc(ttl)+'</h1>';
+ let html=metaRowHtml(node,true,true)+docMetaHtml(node)+'<h1>'+esc(ttl)+'</h1>';
  items.forEach((it,idx)=>{
   html+='<section class="folderItem"><div class="fiHead"><span class="path">'+esc(cleanName((it.path||it.title||"").split("/").pop()))+"</span></div>";
   if(it.type==="sheet")html+=sheetHtml(it,"f"+idx);else html+=renderMarkdown(it.markdown||"");
