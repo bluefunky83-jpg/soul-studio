@@ -564,7 +564,7 @@ function renderTree(node,container,depth){
  const nm=document.createElement("span");nm.className="nm";nm.textContent=cleanName(node.name);item.appendChild(nm);
  wrap.appendChild(item);
  let kids=null;
- if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.filter(c=>{if(c.type==="folder")return true;const norm=n=>n.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"").trim();const base=norm(c.name);return !node.children.some(f=>f.type==="folder"&&norm(f.name)===base)}).forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
+ if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.filter(c=>{if(c.type==="folder")return true;const norm=n=>n.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"").trim();const base=norm(c.name);return !node.children.some(f=>f.type==="folder"&&norm(f.name)===base)}).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
  node._arrowEl=arrow;node._kidsEl=kids||null;
  arrow.onclick=e=>{
   e.stopPropagation();
@@ -666,7 +666,7 @@ function sortByRecent(list){
   if(ta!=null&&tb!=null&&ta!==tb)return tb-ta;
   if(ta!=null&&tb==null)return -1;
   if(ta==null&&tb!=null)return 1;
-  return String(cleanName(a.name||"")).localeCompare(String(cleanName(b.name||"")),"ko");
+  return String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true});
  });
 }
 function relTime(t){
@@ -1120,7 +1120,7 @@ function showFolder(d,node){
  let html=metaRowHtml(node,true,false)+'<h1>'+esc(title)+'</h1>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
- const norm=n=>n.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"").trim();let visible=kids.filter(c=>{if(c.type==="folder")return true;const base=norm(c.name);return !kids.some(f=>f.type==="folder"&&norm(f.name)===base)});
+ const norm=n=>n.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"").trim();let visible=kids.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).filter(c=>{if(c.type==="folder")return true;const base=norm(c.name);return !kids.some(f=>f.type==="folder"&&norm(f.name)===base)});
  if(folderSort==="recent")visible=sortByRecent(visible);
  if(!visible.length)html+='<p class="muted">하위 문서가 없습니다.</p>';
  else if(grid){
@@ -1306,7 +1306,7 @@ function searchTree(q){
   if(b.score!==a.score)return b.score-a.score;
   const at=a.t!=null?a.t:-Infinity,bt=b.t!=null?b.t:-Infinity;
   if(bt!==at)return bt>at?1:-1;
-  return cleanName(a.node.name||"").localeCompare(cleanName(b.node.name||""),"ko");
+  return cleanName(a.node.name||"").localeCompare(cleanName(b.node.name||""),"ko",{numeric:true});
  });
  return {hits:hits.slice(0,SEARCH_MAX),total:hits.length};
 }
