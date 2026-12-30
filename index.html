@@ -1178,7 +1178,7 @@ function parseTimeline(rows){
   tags.forEach(tg=>{if(!(tg in plotCount)){plotCount[tg]=0;plots.push(tg)}plotCount[tg]++});
   const parts=[];
   
-  detailCols.forEach(di=>{const v=String(cells[di]??"").trim();if(v)parts.push({label:header[di]||"상세",html:mdInline(v)})});
+  detailCols.forEach(di=>{const v=String(cells[di]??"").trim();if(!v)return;const m=v.match(/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]+)/);if(m)parts.push({label:header[di]||"상세",html:'<span data-doc-embed="'+m[1]+'">불러오는 중…</span>'});else parts.push({label:header[di]||"상세",html:mdInline(v)})});
   const _parts=parts.filter(pt=>pt.label!=="내용"&&pt.label!=="상세 내용"||pt.label==="상세 내용");
   const _show=_parts.filter(pt=>pt.label!=="내용");
   let detailHtml;
@@ -1188,6 +1188,7 @@ function parseTimeline(rows){
  });
  return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯"};
 }
+async function loadDocEmbeds(root){for(const el of root.querySelectorAll("[data-doc-embed]")){if(el.dataset.loaded)continue;el.dataset.loaded="1";try{let d=cacheGet("doc_"+el.dataset.docEmbed);if(!d){d=await api("doc",{id:el.dataset.docEmbed});cacheSet("doc_"+el.dataset.docEmbed,d)}el.innerHTML=d.markdown?renderMarkdown(d.markdown.replace(/^#\s+.*$/m,"")):""}catch(e){el.textContent="문서를 불러오지 못했어."}}}
 function timelineMenuHtml(model,st){
  let h='<button type="button" class="timelineMenuItem'+(st.filter?"":" on")+'" role="option" aria-selected="'+(st.filter?"false":"true")+'" data-tl-plot="">전체 플롯<span class="cnt">'+model.items.length+'</span></button>';
  model.plots.forEach(p=>{h+='<button type="button" class="timelineMenuItem'+(st.filter===p?" on":"")+'" role="option" aria-selected="'+(st.filter===p?"true":"false")+'" data-tl-plot="'+esc(p)+'">'+esc(p)+'<span class="cnt">'+model.plotCount[p]+'</span></button>'});
@@ -1264,7 +1265,7 @@ function bindTimeline(card,uid){
   list.querySelectorAll("[data-tl-item]").forEach(it=>{
    const i=+it.dataset.tlItem;st.open.add(i);
    it.querySelector("[data-tl-row]").setAttribute("aria-expanded","true");
-   it.querySelector("[data-tl-detail]").hidden=false;
+   const d=it.querySelector("[data-tl-detail]");d.hidden=false;loadDocEmbeds(d);
   });
  };
  card.querySelector("[data-tl-collapse-all]").onclick=()=>{
@@ -1278,7 +1279,7 @@ function bindTimeline(card,uid){
   const btn=e.target.closest("[data-tl-row]");if(!btn)return;
   const idx=+btn.dataset.tlRow;const detail=list.querySelector('[data-tl-detail="'+idx+'"]');
   if(st.open.has(idx)){st.open.delete(idx);btn.setAttribute("aria-expanded","false");detail.hidden=true}
-  else{st.open.add(idx);btn.setAttribute("aria-expanded","true");detail.hidden=false}
+  else{st.open.add(idx);btn.setAttribute("aria-expanded","true");detail.hidden=false;loadDocEmbeds(detail)}
  };
 }
 document.addEventListener("click",e=>{
