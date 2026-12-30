@@ -1502,6 +1502,7 @@ async function loadCollect(node){
   else{
    data=cacheGet("folder_"+node.id);
    if(!data){data=await api("folder",{id:node.id});cacheSet("folder_"+node.id,data)}
+   else{(async()=>{try{const d=await api("folder",{id:node.id});cacheSet("folder_"+node.id,d);if(currentNode&&currentNode.id===node.id)showCollect(d,node)}catch(e){}})()}
   }
   showCollect(data,node);pushViewEntry(node,"collect");
  }catch(e){
