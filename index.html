@@ -30,6 +30,9 @@
  --i-home:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11 12 4l9 7'/%3E%3Cpath d='M5 9.5V20h14V9.5'/%3E%3Cpath d='M10 20v-6h4v6'/%3E%3C/svg%3E");
  --i-x:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
  --i-doc:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h8l4 4v16H6z'/%3E%3Cpath d='M14 2v4h4M9 12h6M9 16h6'/%3E%3C/svg%3E");
+ /* v0.9 폴더 보기 전환 버튼: 그리드(2×2 사각형) / 리스트(가로 3줄) */
+ --i-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='6.5' height='6.5' rx='1'/%3E%3Crect x='13.5' y='4' width='6.5' height='6.5' rx='1'/%3E%3Crect x='4' y='13.5' width='6.5' height='6.5' rx='1'/%3E%3Crect x='13.5' y='13.5' width='6.5' height='6.5' rx='1'/%3E%3C/svg%3E");
+ --i-list:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E");
  --i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
 }
 html[data-theme=light]{
@@ -206,6 +209,15 @@ a:hover{text-decoration-color:var(--accent)}
 .switch input:focus-visible+.swTrack{outline:2px solid var(--accent);outline-offset:2px}
 .swTrack{pointer-events:none}
 .switch input:disabled+.swTrack{opacity:.55}
+/* v0.9 .metaRow 우측 컨트롤 묶음: [보기 전환 버튼] [모아서 보기 스위치] */
+.metaCtl{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto;margin:-5px -5px -5px auto}
+.metaCtl .switch{margin:0}
+#viewModeBtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;padding:0;border:1px solid transparent;border-radius:4px;background:none;color:var(--muted)}
+#viewModeBtn:hover{background:var(--hover);color:var(--text);border-color:var(--line)}
+#viewModeBtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#viewModeBtn::before{content:"";width:17px;height:17px;flex:0 0 17px;background:currentColor;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:17px;mask-size:17px}
+#viewModeBtn[data-mode="list"]::before{-webkit-mask-image:var(--i-grid);mask-image:var(--i-grid)}
+#viewModeBtn[data-mode="grid"]::before{-webkit-mask-image:var(--i-list);mask-image:var(--i-list)}
 .childList{border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:14px;background:var(--bg)}
 .childRow{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line);transition:background .12s;color:var(--text)}
 .childRow:last-child{border-bottom:none}
@@ -217,6 +229,15 @@ a:hover{text-decoration-color:var(--accent)}
 .childRow .nm{font-size:.97em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .childRow::after{content:"";width:14px;height:14px;flex:0 0 14px;background:var(--muted);opacity:.55;-webkit-mask:var(--i-chev) center/14px no-repeat;mask:var(--i-chev) center/14px no-repeat;transition:transform .15s,opacity .12s,background .12s}
 .childRow:hover::after{opacity:1;background:var(--accent);transform:translateX(2px)}
+/* v0.9 폴더 큰 아이콘(그리드) 보기 — 윈도우 탐색기 큰 아이콘 스타일, 단색 SVG */
+.folderGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:12px;margin-top:14px}
+.gridCard{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;width:100%;height:auto;min-height:132px;padding:16px 10px 13px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--text);white-space:normal;text-align:center;cursor:pointer;transition:background .12s,border-color .12s}
+.gridCard:hover{background:var(--hover);border-color:var(--line2)}
+.gridCard:active{background:var(--sel);border-color:var(--accent)}
+.gridIcon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;flex:0 0 48px;color:var(--muted);transition:color .12s}
+.gridCard:hover .gridIcon,.gridCard:active .gridIcon{color:var(--accent)}
+.gridIcon svg{display:block;width:48px;height:48px}
+.gridName{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;font-size:calc(12.5px*var(--fs,1));line-height:1.4;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 
 /* ===== 설정 모달 ===== */
 #cfgModal{display:none;position:fixed;inset:0;z-index:40;background:rgba(8,9,11,.55);align-items:center;justify-content:center;padding:16px}
@@ -269,6 +290,11 @@ html[data-theme=light] #themeBtn::before{-webkit-mask-image:var(--i-moon);mask-i
  .inner th,.inner td{padding:8px 10px}
  .accordionTable .colTitle,.sheetTable .colTitle{min-width:150px}
  .accordionDetail td{padding:12px 14px 14px 16px}
+ .folderGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .gridCard{min-height:120px;padding:13px 6px 11px;gap:7px}
+ .gridIcon{width:44px;height:44px;flex:0 0 44px}
+ .gridIcon svg{width:44px;height:44px}
+ .gridName{font-size:calc(12px*var(--fs,1))}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -383,6 +409,20 @@ function iconFor(node){
  for(const [re,key] of ICON_RULES)if(re.test(name))return ICONS[key];
  return ICONS[node.type]||ICONS.doc;
 }
+/* v0.9 큰 아이콘(그리드) 보기용 단색 SVG — 폴더(하위 있음/빈 폴더)·문서·마크다운·시트 */
+const GRID_ICONS={
+ folderFull:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 13a3 3 0 0 1 3-3h9.5l3.8 4H40a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M17 20h11l5 5v11H17z"/><path d="M28 20v5h5"/><path d="M21 30h7M21 33h5"/></svg>',
+ folderEmpty:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 13a3 3 0 0 1 3-3h9.5l3.8 4H40a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/></svg>',
+ doc:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5h17l8 8v30H12z"/><path d="M29 5v8h8"/><path d="M17 22h14M17 28h14M17 34h9"/></svg>',
+ md:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5h17l8 8v30H12z"/><path d="M29 5v8h8"/><path d="M18 35V25l4 4.5 4-4.5v10"/></svg>',
+ sheet:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="8" width="34" height="32" rx="2"/><path d="M7 18h34M7 27h34M7 36h34M18 8v32M30 8v32"/></svg>'
+};
+function gridIconFor(c){
+ if(c.type==="folder")return (c.children&&c.children.length)?GRID_ICONS.folderFull:GRID_ICONS.folderEmpty;
+ if(c.type==="sheet")return GRID_ICONS.sheet;
+ if(c.type==="md")return GRID_ICONS.md;
+ return GRID_ICONS.doc;
+}
 const DEMO_TREE={name:"작업실_시안",type:"folder",id:"demo-root",path:"작업실_시안",children:[
  {name:"영혼_리메이크",type:"folder",id:"demo-novel",path:"작업실_시안/영혼_리메이크",children:[
   {name:"설정",type:"folder",id:"demo-settings",path:"작업실_시안/영혼_리메이크/설정",children:[
@@ -418,6 +458,9 @@ let ignoreNextPop=false;
 let theme=localStorage.getItem("dwv_theme")||"dark";
 let fontScale=parseInt(localStorage.getItem("dwv_fs")||"100",10);
 if(![100,110,120,130].includes(fontScale))fontScale=100;
+/* v0.9 폴더 보기 방식: list(기본) | grid — localStorage dwv_folder_view에 유지 */
+let folderView=localStorage.getItem("dwv_folder_view")==="grid"?"grid":"list";
+function setFolderView(v){folderView=v==="grid"?"grid":"list";try{localStorage.setItem("dwv_folder_view",folderView)}catch(e){}}
 const CACHE_PREFIX="dwv_cache_";
 function cacheGet(key){
  try{const raw=localStorage.getItem(CACHE_PREFIX+key);if(!raw)return null;
@@ -1005,18 +1048,25 @@ function showFolder(d,node){
  setOrig(d.url);
  const title=cleanName((node&&node.name)||d.title||"");
  setPageTitle(title);
+ const grid=folderView==="grid";
  let html=metaRowHtml(node,true,false)+'<h1>'+esc(title)+'</h1>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
  const norm=n=>n.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"").trim();const visible=kids.filter(c=>{if(c.type==="folder")return true;const base=norm(c.name);return !kids.some(f=>f.type==="folder"&&norm(f.name)===base)});
  if(!visible.length)html+='<p class="muted">하위 문서가 없습니다.</p>';
- else{
+ else if(grid){
+  html+='<div class="folderGrid">';
+  visible.forEach((c,i)=>{const nm=cleanName(c.name);html+='<button type="button" class="gridCard" data-child="'+i+'" title="'+esc(nm)+'"><span class="gridIcon" aria-hidden="true">'+gridIconFor(c)+'</span><span class="gridName">'+esc(nm)+"</span></button>"});
+  html+="</div>";
+ }else{
   html+='<div class="childList">';
   visible.forEach((c,i)=>{html+='<div class="childRow" data-child="'+i+'"><span>'+iconFor(c)+'</span><span class="nm">'+esc(cleanName(c.name))+"</span></div>"});
   html+="</div>";
  }
  $("#inner").innerHTML=html;
  visible.forEach((c,i)=>{const el=document.querySelector('[data-child="'+i+'"]');if(el)el.onclick=()=>openNode(c)});
+ const vb=document.querySelector("#viewModeBtn");
+ if(vb)vb.onclick=()=>{setFolderView(folderView==="grid"?"list":"grid");showFolder(d,node)};
  bindCollectToggle(node,false);
  $("#doc").scrollTop=0;
 }
@@ -1052,8 +1102,11 @@ function pathTrailHtml(node){
  return '<div class="pathTrail">'+inner+"</div>";
 }
 function metaRowHtml(node,showToggle,on){
+ const lbl=folderView==="grid"?"목록 보기로 전환":"큰 아이콘 보기로 전환";
+ const vb=(showToggle&&!on)?'<button type="button" id="viewModeBtn" data-mode="'+folderView+'" title="'+lbl+'" aria-label="'+lbl+'"></button>':"";
  const sw=showToggle?'<label class="switch" title="모아서 보기"><input type="checkbox" id="collectToggle" role="switch" aria-label="모아서 보기"'+(on?' checked':'')+'><span class="swTrack"></span></label>':"";
- return '<div class="metaRow">'+pathTrailHtml(node)+sw+"</div>";
+ const ctl=(vb||sw)?'<div class="metaCtl">'+vb+sw+"</div>":"";
+ return '<div class="metaRow">'+pathTrailHtml(node)+ctl+"</div>";
 }
 function bindCollectToggle(node,on){
  const tg=document.querySelector("#collectToggle");if(!tg||!node)return;

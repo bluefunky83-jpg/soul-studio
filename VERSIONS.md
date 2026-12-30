@@ -79,3 +79,13 @@
 - 사이드바 트리 디자인: `.kids`의 `border-left` 세로 가이드 선과 `.item.sel::before` 파란 세로 강조선을 모두 삭제 — 윈도우 탐색기처럼 세로 선 없이 16px 일정 간격 들여쓰기와 연한 선택 배경(`--sel`)·굵은 이름·포인트색 아이콘만 사용. `.item` 왼쪽 패딩 1.5px로 화살표/아이콘 위치를 정돈.
 - 무변경: `Code.gs`, `sw.js`, `manifest.json`, 아이콘, localStorage 키(`dwv_*`, `collectFolders`), `SHEET_TEMPLATE(_OVERRIDES)`, `history`/뒤로가기·오버레이·모아보기 로직, 컬러 이모지 없음·단색 SVG.
 - 검증: 헤드리스 Chromium(데스크톱 1440·모바일 390) 모의 API로 82항목 통과 — `cleanName` 단위 케이스 13, 트리·폴더 목록 정렬 순서 유지와 접두사 숨김, 폴더/문서/시트 `h1`·`.metaRow` 경로·모아서 보기·최근 24시간 탭(이름·경로·시간순), `document.title`, 트리 세로 선 0·단계별 16px 들여쓰기·선택 강조선 0(배경만), 가로 스크롤 0, 콘솔 오류 0.
+
+## v0.9 (2026-12-30)
+- 폴더 화면 보기 전환 버튼 `#viewModeBtn` 추가: `.metaRow` 오른쪽 `#collectToggle` 스위치 바로 왼쪽(`.metaCtl` 묶음, 간격 2px)에 30×30px 슬림 단색 아이콘 버튼. 목록 보기(list)에선 그리드(2×2 사각형) 아이콘·`title`/`aria-label`="큰 아이콘 보기로 전환", 큰 아이콘(그리드) 보기에선 리스트(가로 3줄) 아이콘·"목록 보기로 전환". 아이콘은 CSS 마스크(`--i-grid`·`--i-list`) 단색 SVG.
+- 노출 범위: 일반 폴더 목록 뷰에서만 표시. `모아서 보기` 토글이 켜진 모아보기(`on=true`)와 문서·시트 뷰(`showToggle=false`)에서는 버튼·컨트롤 묶음 없이 기존처럼 `.metaRow` 경로만 표시. 모아보기 OFF로 돌아오면 선택해 둔 보기 방식으로 복귀.
+- 보기 방식 저장: `localStorage` 키 `dwv_folder_view`(`list` 기본 | `grid`), `setFolderView()`로 저장. 새로고침·다른 폴더 이동·뒤로/홈 이동 후에도 유지. 버튼 클릭 시 현재 폴더를 즉시 다시 렌더(히스토리 미추가).
+- 큰 아이콘(그리드) 보기 `.folderGrid` + `.gridCard`(버튼): 데스크톱은 `repeat(auto-fill, minmax(136px, 1fr))`·간격 12px(1440px·720px 본문에서 4열), 모바일(≤760px)은 3열 `minmax(0,1fr)`·간격 10px. 카드는 세로 중앙 정렬, 호버/터치 시 `--hover` 배경·`--line2` 테두리, 아이콘 `--accent` 강조, 클릭 시 즉시 이동.
+- 큰 아이콘(48px 데스크톱 / 44px 모바일, `viewBox 0 0 48 48`, `currentColor` 단색 SVG, 컬러 이모지·`<img>` 없음): `GRID_ICONS.folderFull`(하위 항목 있는 폴더 — 폴더 안쪽에 접힌 문서가 끼어 있는 탐색기 느낌), `folderEmpty`(빈 폴더), `doc`(문서), `md`(M 표시 문서), `sheet`(표 격자 시트). `gridIconFor(node)`가 타입·`children.length`로 선택.
+- 이름 `.gridName`: 아이콘 아래 중앙 정렬(`text-align:center`), `cleanName` 적용, `-webkit-line-clamp:3`로 최대 3줄 말줄임(긴 이름 자연 줄바꿈·잘림·겹침 없음), `title`에 전체 이름.
+- 무변경: `Code.gs`, `sw.js`, `manifest.json`, 아이콘, 기존 `localStorage` 키(`dwv_api`, `dwv_token`, `dwv_theme`, `dwv_fs`, `dwv_cache_*`, `collectFolders`), `SHEET_TEMPLATE(_OVERRIDES)`, v0.8.2 `cleanName`·세로 선 없는 트리, 상단 바, 최근 24시간 탭, 설정 모달, 뒤로가기 `popstate`·오버레이 히스토리.
+- 검증: Playwright 헤드리스 Chromium(데스크톱 1440·모바일 390 × 다크/라이트, 모의 API + 데모 모드) 87항목 통과 — 전환 버튼 위치·30×30·아이콘/라벨 스왑, 목록↔그리드 토글, `dwv_folder_view` 저장·리로드·폴더 이동 유지, 모아보기 ON 시 버튼 숨김·OFF 복귀, 문서/시트 숨김, 그리드 4열(데스크톱)/3열(모바일)·간격 12/10px, 폴더(하위 있음/빈 폴더)·문서·시트·md 아이콘 구분·48/44px, 긴 이름 2~3줄 말줄임·오버플로 없음, 호버 강조, 가로 스크롤 0, 콘솔 오류 0.
