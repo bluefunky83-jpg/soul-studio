@@ -1119,7 +1119,7 @@ async function openNode(node,keepScroll,force,opts){
    return;
   }
   if(node.type==="folder"){
-   const norm=n=>n.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"").trim();const sib=node._parent&&(node._parent.children||[]).find(c=>c.type!=="folder"&&norm(c.name)===norm(node.name));
+   const norm=n=>n.replace(/\.(md|txt)$/i,"").replace(/^(?:\d+_|#+)/,"").trim();const sib=((node._parent&&(node._parent.children||[]).find(c=>c.type!=="folder"&&norm(c.name)===norm(node.name)))||(node.children||[]).find(c=>c.type!=="folder"&&norm(c.name)===norm(node.name)));
    showFolder({title:node.name,path:node.path,url:"",body:""},node);
    const wantCollect=opts.view==="collect"||(!opts.view&&collectPref(node.id));
    if(wantCollect)loadCollect(node);
