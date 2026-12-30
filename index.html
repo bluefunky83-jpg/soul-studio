@@ -1178,10 +1178,11 @@ function parseTimeline(rows){
   const parts=[];
   if(derivedTitle){if(content)parts.push({label:"",html:mdInline(content)})}
   detailCols.forEach(di=>{const v=String(cells[di]??"").trim();if(v)parts.push({label:header[di]||"상세",html:mdInline(v)})});
+  const _parts=parts.filter(pt=>pt.label!=="내용"&&pt.label!=="상세 내용"||pt.label==="상세 내용");
+  const _show=_parts.filter(pt=>pt.label!=="내용");
   let detailHtml;
-  if(!parts.length)detailHtml='<p class="muted">상세 내용이 없습니다.</p>';
-  else if(parts.length===1)detailHtml='<p>'+parts[0].html+'</p>';
-  else detailHtml='<dl class="timelineDl">'+parts.map(p=>'<dt>'+esc(p.label||"내용")+'</dt><dd>'+p.html+'</dd>').join("")+'</dl>';
+  if(!_show.length)detailHtml='<p class="muted">상세 내용이 없습니다.</p>';
+  else detailHtml=_show.map(pt=>'<p>'+pt.html+'</p>').join("");
   items.push({idx,order,orderNum:isNaN(num)?1e9:num,date,title,plot,tags,state,detailHtml,hasDetail:parts.length>0});
  });
  return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯"};
