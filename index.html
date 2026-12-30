@@ -331,15 +331,15 @@ a:hover{text-decoration-color:var(--accent)}
 .timelineRow{width:100%;height:auto;padding:10px 2px;margin:0;border:none;border-radius:0;background:none;color:var(--text);text-align:left;white-space:normal;cursor:pointer;transition:background .12s}
 .timelineRow:hover{background:var(--hover)}
 .timelineRow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.timelineRow .tlOrder{grid-column:1;color:var(--muted);font-size:calc(13.5px*var(--fs,1));font-variant-numeric:tabular-nums;line-height:1.55}
+.timelineRow .tlOrder{grid-column:1;grid-row:1;color:var(--muted);font-size:calc(13.5px*var(--fs,1));font-variant-numeric:tabular-nums;line-height:1.55}
 .timelineRow .tlMeta{display:contents}
-.timelineRow .tlDate{grid-column:2;color:var(--text);font-size:calc(13.5px*var(--fs,1));line-height:1.55;word-break:keep-all}
-.timelineRow .tlName{grid-column:3;font-size:calc(15px*var(--fs,1));font-weight:700;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
-.timelineRow .tlPlot{grid-column:4;color:var(--text);font-size:calc(13.5px*var(--fs,1));line-height:1.55;word-break:keep-all}
+.timelineRow .tlDate{grid-column:2;grid-row:1;color:var(--text);font-size:calc(13.5px*var(--fs,1));line-height:1.55;word-break:keep-all}
+.timelineRow .tlName{grid-column:3;grid-row:1;font-size:calc(15px*var(--fs,1));font-weight:700;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.timelineRow .tlPlot{grid-column:4;grid-row:1;color:var(--text);font-size:calc(13.5px*var(--fs,1));line-height:1.55;word-break:keep-all}
 .timelineRow .tlState{grid-column:4;color:var(--text);font-size:calc(13.5px*var(--fs,1));line-height:1.55;white-space:nowrap}
 .timelineRow.has-plot .tlState{grid-column:5}
-.timelineRow .tlChev{grid-column:4;justify-self:end;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px}
-.timelineRow.has-plot .tlChev{grid-column:5}
+.timelineRow .tlChev{grid-column:4;grid-row:1;justify-self:end;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px}
+.timelineRow.has-plot .tlChev{grid-column:5;grid-row:1}
 .timelineRow.has-plot.has-state .tlChev{grid-column:6}
 .tlChev::before{content:"";display:block;width:14px;height:14px;background:var(--muted);-webkit-mask:var(--i-chev) center/14px no-repeat;mask:var(--i-chev) center/14px no-repeat;transition:transform .15s ease,background .12s}
 .timelineRow:hover .tlChev::before{background:var(--text)}
