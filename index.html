@@ -1151,7 +1151,7 @@ function parseTimeline(rows){
  const iOrder=tlFindCol(header,["순서","번호","No","NO","no"]);
  const iDate=tlFindCol(header,["날짜","년도","시기"]);
  const iScene=tlFindCol(header,["씬 제목","제목","사건","씬","장면"]);
- const iContent=tlFindCol(header,["내용","본문","상세 내용","상세","설명"]);
+ const iContent=tlFindCol(header,["상세 내용","상세","설명"]);const iTitleContent=header.indexOf("내용");
  const iPlot=tlFindCol(header,["플롯","분류","플롯 구분"]);
  const iState=tlFindCol(header,["상태","작업상태"]);
  const derivedTitle=iScene<0;
@@ -1168,7 +1168,7 @@ function parseTimeline(rows){
   if(/^\d+$/.test(order))order=order.padStart(2,"0");
   if(!order)order=String(idx+1).padStart(2,"0");
   const num=parseInt(order,10);
-  const content=iContent>=0?String(cells[iContent]??"").trim():"";
+  const content=iTitleContent>=0?String(cells[iTitleContent]??"").trim():(iContent>=0?String(cells[iContent]??"").trim():"");
   const sceneText=iScene>=0?String(cells[iScene]??"").trim():"";
   const title=derivedTitle?tlFirstSentence(content):sceneText;
   const plot=iPlot>=0?String(cells[iPlot]??"").trim():"";
