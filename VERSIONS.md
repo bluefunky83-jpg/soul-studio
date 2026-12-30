@@ -52,3 +52,15 @@
 - 수정: 캐시 없는 문서/시트를 처음 열 때 `else if` 잘못 결합으로 본문이 표시되지 않던 v0.5~v0.6 버그 수정(처음 열어도 바로 표시).
 - 무변경: v0.6 팔레트·레이아웃 CSS(아이콘 마스크 변수·`#backBtn::before` 1줄 추가뿐), `Code.gs`, `sw.js`, `manifest.json`, 아이콘, localStorage 키(`dwv_*`, `collectFolders`), `SHEET_TEMPLATE(_OVERRIDES)`, 트리 규칙.
 - 검증: 헤드리스 Chromium(데스크톱 1440·모바일 390) 모의 API 포함 78항목 통과 — 폴더→하위 폴더→문서→뒤로, 내부 링크, 시트, 모아보기→뒤로→앞으로, 드로어/설정 뒤로 닫기, 드로어 항목 이동, 긴 목차 자동 스크롤, 리로드·캐시 경로, 시작 화면 뒤로가기 시 앱 이탈, 콘솔 오류 0, 가로 스크롤 0.
+
+## v0.8 (2026-12-30)
+- 상단 바(`#top`) 재배치: 왼쪽은 `목차`(`#menuBtn`, 모바일)뿐, 오른쪽(`#topRight`, `margin-left:auto`)에 아이콘 전용 `뒤로`(`#backBtn`)·`홈`(`#homeBtn`, 새 단색 SVG 집)·`새로고침`(`#refreshBtn`, 사이드바에서 이동) → `원본 열기`(`#openOrig`, 구 `#origBtn`) → `설정`(`#cfgBtn`, 구 `#setBtn`, 톱니+텍스트). 글자 크기·테마 버튼은 상단 바에서 빠져 설정 모달로 이동.
+- 홈(`#homeBtn`): 시작 화면인 `AI 공통 작업실` 폴더로 이동(데모에서는 기본 문서 `기획서 샘플`로). 문서→홈→뒤로가기 시 원래 문서로 돌아오도록 일반 탐색 기록으로 쌓음.
+- 사이드바(`#side`): `#sideHead`는 `작업실` 제목+`#modeLabel`만 남김(새로고침·데모·설정 버튼 제거, 데모 전환은 설정 모달의 `데모로 돌아가기`). 그 아래 콤팩트 세그먼트 탭 `[전체]`(`#tabAll`) / `[최근 24시간]`(`#tabRecent`) 추가.
+- `[최근 24시간]`: 현재 트리 데이터에서 24시간 내 생성·수정(`modifiedTime`/`updatedAt`/`lastUpdated`/`modifiedAt`/`createdTime`, 없으면 무시)된 문서·시트만 최신 수정 순으로 표시. 문서 제목·상위 폴더 경로·상대 시각(`N분 전`/`N시간 전`, title에 전체 일시) 표시, 클릭 시 바로 이동(모바일은 드로어 닫힘), 선택 하이라이트는 전체 탭과 동기화. 이름·경로에 `수정프롬프트`가 들어간 폴더는 그 하위 전체 제외. 구버전 `Code.gs`(타임스탬프 없음)로 연결됐으면 목록 상단에 "최근 24시간 목록을 보려면 Apps Script(`Code.gs`) 업데이트가 필요합니다" 안내. 데모 샘플 2건(캐릭터 시트 샘플 25분 전, 기획서 샘플 2시간 전)에 `modifiedTime` 추가.
+- 설정 모달(`#cfgModal`, 구 `#settings`): `화면 설정` 섹션 추가 — 글자 크기 4단 세그먼트(`#fontBtn`, 100/110/120/130%, `dwv_fs` 유지), 테마 전환(`#themeBtn`, 해/달 아이콘, `dwv_theme` 유지). 기존 연결 설정(URL·토큰·`저장 후 연결`·`데모로 돌아가기`·`닫기`=`#closeCfg`) 그대로. 닫기 버튼명 `#closeSettings`→`#closeCfg`.
+- 목차 동기화 보강: 선택한 항목이 폴더면 그 폴더 자신의 `.kids`까지 펼쳐(`▾`) 직계 하위 항목이 바로 보이게 함(초기 진입·홈 이동 때 `AI 공통 작업실`의 `##사용자 지침`·`01_AI사내미디어`·`02_소설리메이크` 등이 바로 노출).
+- 폴더 뷰: 상단 `[모아서 보기]` 버튼 + `[ ] 이 폴더는 항상 모아서 보기` 체크박스(및 모아보기의 `목록으로` 버튼)를 없애고, **단일 `모아서 보기` 토글 스위치**(`#collectToggle`, `role=switch`, 34×20 단색 트랙)로 통합. 폴더 제목 `h1`과 같은 줄 우측 끝(`.folderBar`, `flex-wrap`으로 모바일 줄바꿈 허용)에 배치. OFF→ON 시 `collectFolders[id]=1` 저장 후 바로 모아보기 렌더(`loadCollect`), ON→OFF 시 `collectFolders`에서 제거 후 하위 목록으로 복귀(이전 목록 항목 있으면 `history.back()`). `collectFolders` 키·자동 모아보기(재진입) 동작 유지.
+- `Code.gs`: `buildTree_` 파일 노드에 `modifiedTime: f.getLastUpdated().toISOString()` 추가(1줄). `index.html`은 타임스탬프 필드가 없어도 오류 없이 동작.
+- 무변경: `localStorage` 키(`dwv_api`, `dwv_token`, `dwv_theme`, `dwv_fs`, `dwv_cache_*`, `collectFolders`), `SHEET_TEMPLATE(_OVERRIDES)`, v0.7 뒤로가기(`popstate`)·오버레이 히스토리·캐시/새로고침·모아보기, `sw.js`, `manifest.json`, 아이콘. 컬러 이모지 없음·단색 SVG·`word-break: keep-all` 유지.
+- 검증: 헤드리스 Chromium(데스크톱 1440·모바일 390) 모의 API·구 API·데모·실서버 라이브에서 상단 바 한 줄 정렬·가로 스크롤 0, 홈·뒤로·새로고침, 설정 모달(글자·테마·데모), 최근 24시간 탭(필터·제외·정렬·클릭 이동·구버전 안내), 목차 폴더 자체 펼침, v0.7 회귀 항목 통과.

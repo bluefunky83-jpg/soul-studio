@@ -1,5 +1,5 @@
 /**
- * AI작업방 v0.3 — Apps Script 백엔드
+ * AI작업방 v0.8 — Apps Script 백엔드
  *
  * 배포: 확장 프로그램 > Apps Script 에 이 파일을 붙여넣고
  *       배포 > 새 배포 > 웹 앱 (실행: 나, 액세스: 링크가 있는 모든 사용자)
@@ -185,7 +185,8 @@ function buildTree_(folder, path, depth, state) {
     if (++state.count > MAX_NODES) return;
     node.children.push({
       name: f.getName(), type: fileType_(f), id: f.getId(),
-      path: path + '/' + f.getName(), url: f.getUrl()
+      path: path + '/' + f.getName(), url: f.getUrl(),
+      modifiedTime: f.getLastUpdated().toISOString()
     });
   });
   return node;
