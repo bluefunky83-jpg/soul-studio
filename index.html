@@ -490,7 +490,7 @@ function cleanName(raw){
  const orig=String(raw??"");
  let s=orig.trim().replace(/\.(md|txt)$/i,"").replace(/\s*\[표지\]\s*/g," ");
  let prev;
- do{prev=s;s=s.replace(/^#+\s*/,"").replace(/^\d+_\s*/,"")}while(s!==prev);
+ do{prev=s;s=s.replace(/^#+\s*/,"").replace(/^\d+_\s*/,"").replace(/^[Zz]_\s*/,"")}while(s!==prev);
  s=s.trim();
  return s||orig;
 }
