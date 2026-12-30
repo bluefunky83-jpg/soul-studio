@@ -34,6 +34,8 @@
  --i-grid:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='6.5' height='6.5' rx='1'/%3E%3Crect x='13.5' y='4' width='6.5' height='6.5' rx='1'/%3E%3Crect x='4' y='13.5' width='6.5' height='6.5' rx='1'/%3E%3Crect x='13.5' y='13.5' width='6.5' height='6.5' rx='1'/%3E%3C/svg%3E");
  --i-list:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E");
  --i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+ /* v1.1.1 경로 옆 구글 드라이브 URL 복사 아이콘(겹친 두 사각형) */
+ --i-copy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V5a2 2 0 0 1 2-2h10'/%3E%3C/svg%3E");
  /* v1.0 검색·정렬 아이콘: 돋보기 / 이름순(위 화살표+계단 막대) / 최신순(시계) */
  --i-search:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E");
  --i-sort-name:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 8 4-4 4 4'/%3E%3Cpath d='M7 4v16'/%3E%3Cpath d='M11 4h10M11 9h7M11 14h4'/%3E%3C/svg%3E");
@@ -226,6 +228,17 @@ a:hover{text-decoration-color:var(--accent)}
 .folderItem hr{border:none;border-top:1px solid var(--line);margin:28px 0}
 /* v0.8.1 본문 최상단 메타 줄: 왼쪽 중간 폴더 경로 링크 · 오른쪽 모아서 보기 토글(폴더 뷰 전용) */
 .metaRow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;min-height:30px;margin:0 0 10px}
+/* v1.1.1 왼쪽 묶음: 경로(말줄임) + 바로 옆 고정폭 URL 복사 버튼 */
+.metaLeft{display:flex;align-items:center;gap:2px;flex:1 1 auto;min-width:0}
+.metaRow .pathTrail{flex:0 1 auto;min-width:0}
+#copyUrlBtn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;min-width:24px;flex:0 0 24px;padding:0;margin:0;border:1px solid transparent;border-radius:3px;background:none;color:var(--muted);line-height:1;cursor:pointer;transition:color .12s,background .12s,border-color .12s}
+#copyUrlBtn::before{content:"";width:15px;height:15px;flex:0 0 15px;background:currentColor;-webkit-mask:var(--i-copy) center/15px no-repeat;mask:var(--i-copy) center/15px no-repeat}
+#copyUrlBtn:hover{color:var(--text);background:var(--hover);border-color:var(--line)}
+#copyUrlBtn:active{background:var(--sel)}
+#copyUrlBtn.copied{color:var(--accent)}
+#copyUrlBtn.copied::before{-webkit-mask-image:var(--i-check);mask-image:var(--i-check)}
+.copyToast{display:none;flex:0 0 auto;padding:0 2px;font-size:calc(11.5px*var(--fs,1));line-height:24px;color:var(--accent);white-space:nowrap}
+.copyToast.show{display:inline-block}
 .pathTrail{flex:1 1 auto;min-width:0;min-height:24px;line-height:24px;font-size:calc(12.5px*var(--fs,1));color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pathTrail a{color:var(--muted);text-decoration:none;padding:2px 3px;border-radius:2px}
 .pathTrail a:hover{color:var(--text);background:var(--hover)}
@@ -1477,6 +1490,49 @@ function pathTrailHtml(node){
  });
  return '<div class="pathTrail">'+inner+"</div>";
 }
+/* v1.1.1 현재 노드의 구글 드라이브 URL — url 필드 우선, 없으면 type·id로 생성 */
+function driveUrlFor(node){
+ if(!node)return "";
+ const u=String(node.url||"").trim();
+ if(/^https:\/\//.test(u))return u;
+ const id=String(node.id||"").trim();
+ if(!id)return "";
+ const t=String(node.type||"").toLowerCase();
+ if(t==="folder")return "https://drive.google.com/drive/folders/"+encodeURIComponent(id);
+ if(t==="sheet")return "https://docs.google.com/spreadsheets/d/"+encodeURIComponent(id)+"/edit";
+ if(t==="doc")return "https://docs.google.com/document/d/"+encodeURIComponent(id)+"/edit";
+ return "https://drive.google.com/file/d/"+encodeURIComponent(id)+"/view";
+}
+let copyToastTimer=null;
+function showCopyFeedback(btn,ok){
+ if(copyToastTimer){clearTimeout(copyToastTimer);copyToastTimer=null}
+ const toast=document.querySelector("#copyUrlToast");
+ if(btn){btn.classList.toggle("copied",!!ok);btn.title=ok?"복사됨 · 구글 드라이브 URL 복사":"구글 드라이브 URL 복사";btn.setAttribute("aria-label",ok?"복사됨 · 구글 드라이브 URL 복사":"구글 드라이브 URL 복사")}
+ if(toast){toast.textContent=ok?"복사됨":"복사 실패";toast.classList.add("show")}
+ copyToastTimer=setTimeout(()=>{
+  const b=document.querySelector("#copyUrlBtn");if(b){b.classList.remove("copied");b.title="구글 드라이브 URL 복사";b.setAttribute("aria-label","구글 드라이브 URL 복사")}
+  const t=document.querySelector("#copyUrlToast");if(t){t.classList.remove("show");t.textContent=""}
+  copyToastTimer=null;
+ },1500);
+}
+function copyTextFallback(t){
+ try{
+  const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.top="-1000px";ta.style.left="-1000px";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,t.length);
+  const ok=document.execCommand("copy");document.body.removeChild(ta);return !!ok;
+ }catch(e){return false}
+}
+async function copyCurrentNodeUrl(btn){
+ const url=driveUrlFor(currentNode)||(btn&&btn.dataset?String(btn.dataset.copyUrl||""):"");
+ if(!url)return;
+ let ok=false;
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);ok=true}}catch(e){ok=false}
+ if(!ok)ok=copyTextFallback(url);
+ showCopyFeedback(btn,ok);
+}
+function copyBtnHtml(node){
+ const u=driveUrlFor(node);
+ return '<button type="button" id="copyUrlBtn" title="구글 드라이브 URL 복사" aria-label="구글 드라이브 URL 복사" data-copy-url="'+esc(u)+'"></button><span class="copyToast" id="copyUrlToast" role="status" aria-live="polite"></span>';
+}
 function metaRowHtml(node,showToggle,on){
  const lbl=folderView==="grid"?"목록 보기로 전환":"큰 아이콘 보기로 전환";
  const vb=(showToggle&&!on)?'<button type="button" id="viewModeBtn" data-mode="'+folderView+'" title="'+lbl+'" aria-label="'+lbl+'"></button>':"";
@@ -1484,7 +1540,7 @@ function metaRowHtml(node,showToggle,on){
  const sb=(showToggle&&!on)?'<button type="button" id="sortBtn" data-sort="'+folderSort+'" title="'+sortLbl+'" aria-label="'+sortLbl+'" aria-pressed="'+(folderSort==="recent"?"true":"false")+'"></button>':"";
  const sw=showToggle?'<label class="switch" title="모아서 보기"><input type="checkbox" id="collectToggle" role="switch" aria-label="모아서 보기"'+(on?' checked':'')+'><span class="swTrack"></span></label>':"";
  const ctl=(vb||sw)?'<div class="metaCtl">'+sb+vb+sw+"</div>":"";
- return '<div class="metaRow">'+pathTrailHtml(node)+ctl+"</div>";
+ return '<div class="metaRow"><div class="metaLeft">'+pathTrailHtml(node)+copyBtnHtml(node)+"</div>"+ctl+"</div>";
 }
 function bindCollectToggle(node,on){
  const tg=document.querySelector("#collectToggle");if(!tg||!node)return;
@@ -1576,6 +1632,8 @@ async function openNode(node,keepScroll,force,opts){
  finally{updateBackBtn()}
 }
 $("#inner").addEventListener("click",e=>{
+ const cb=e.target.closest("#copyUrlBtn");
+ if(cb){e.preventDefault();copyCurrentNodeUrl(cb);return}
  const pl=e.target.closest("[data-goto-id]");
  if(pl){e.preventDefault();const p=findTreeNode(pl.dataset.gotoId);if(p)openNode(p);return}
  const a=e.target.closest("[data-internal-id]");
