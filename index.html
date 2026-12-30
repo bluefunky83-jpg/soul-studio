@@ -1152,13 +1152,13 @@ function parseTimeline(rows){
  const iOrder=tlFindCol(header,["순서","번호","No","NO","no"]);
  const iDate=tlFindCol(header,["날짜","년도","시기"]);
  const iScene=tlFindCol(header,["씬 제목","제목","사건","씬","장면"]);
- const iContent=tlFindCol(header,["상세 내용","상세","설명"]);const iTitleContent=header.indexOf("내용");
+ const iContent=tlFindCol(header,["상세내용","상세 내용","상세","설명"]);const iTitleContent=header.indexOf("내용");
  const iPlot=tlFindCol(header,["플롯","분류","플롯 구분"]);
  const iState=tlFindCol(header,["상태","작업상태"]);
  const derivedTitle=iScene<0;
  const detailCols=[];
  if(iContent>=0&&iScene>=0&&iContent!==iScene)detailCols.push(iContent);
- ["상세 내용","상세","설명","비고","메모"].forEach(n=>{const i=header.indexOf(n);if(i>=0&&i!==iScene&&i!==iContent&&!detailCols.includes(i))detailCols.push(i)});
+ ["상세내용","상세 내용","상세","설명","비고","메모"].forEach(n=>{const i=header.indexOf(n);if(i>=0&&i!==iScene&&i!==iContent&&!detailCols.includes(i))detailCols.push(i)});
  const items=[];const plots=[];const plotCount={};
  (rows||[]).slice(1).forEach((r,idx)=>{
   const cells=Array.isArray(r)?r:[];
