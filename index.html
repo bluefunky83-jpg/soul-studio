@@ -106,7 +106,6 @@ a:hover{text-decoration-color:var(--accent)}
 /* ===== 상단 바 ===== */
 #main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
 #top{min-height:52px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:8px 16px;flex-wrap:wrap;background:var(--bg)}
-#crumb{flex:1 1 180px;color:var(--muted);font-size:12.5px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #topRight{display:flex;align-items:center;gap:2px;margin-left:auto;flex:0 0 auto}
 #top button{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:30px;padding:0 9px;border:1px solid transparent;border-radius:4px;color:var(--muted);font-size:12.5px;background:none}
 #top button:hover{background:var(--hover);color:var(--text);border-color:var(--line)}
@@ -192,18 +191,20 @@ a:hover{text-decoration-color:var(--accent)}
 .folderItem>.fiHead+h1{display:none}
 .folderItem .sheetView{margin-top:2px}
 .folderItem hr{border:none;border-top:1px solid var(--line);margin:28px 0}
-/* v0.8 폴더 머리글: 제목 + 모아서 보기 토글 스위치(같은 줄 우측) */
-.folderBar{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin:.1em 0 .85em}
-.inner .folderBar h1{margin:0;flex:1 1 auto;min-width:0}
-.switch{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto;cursor:pointer;user-select:none;color:var(--muted);font-size:.85em;line-height:1;white-space:nowrap}
+/* v0.8.1 본문 최상단 메타 줄: 왼쪽 중간 폴더 경로 링크 · 오른쪽 모아서 보기 토글(폴더 뷰 전용) */
+.metaRow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;min-height:30px;margin:0 0 10px}
+.pathTrail{flex:1 1 auto;min-width:0;min-height:24px;line-height:24px;font-size:calc(12.5px*var(--fs,1));color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pathTrail a{color:var(--muted);text-decoration:none;padding:2px 3px;border-radius:2px}
+.pathTrail a:hover{color:var(--text);background:var(--hover)}
+.pathTrail .sep{color:var(--muted);opacity:.5}
+.switch{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;margin:-5px -5px -5px auto;padding:5px;cursor:pointer;user-select:none;color:var(--muted);line-height:1;white-space:nowrap}
 .switch input{position:absolute;opacity:0;width:1px;min-width:1px;height:1px;min-height:1px;padding:0;margin:0;pointer-events:none;border:0}
 .swTrack{position:relative;width:34px;height:20px;flex:0 0 34px;border-radius:999px;background:var(--panel2);border:1px solid var(--line2);transition:background .15s,border-color .15s}
 .swTrack::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
 .switch input:checked+.swTrack{background:var(--accent);border-color:var(--accent)}
 .switch input:checked+.swTrack::after{transform:translateX(14px);background:var(--on-accent)}
 .switch input:focus-visible+.swTrack{outline:2px solid var(--accent);outline-offset:2px}
-.switch input:checked~.swTxt{color:var(--text);font-weight:700}
-.swTrack,.swTxt{pointer-events:none}
+.swTrack{pointer-events:none}
 .switch input:disabled+.swTrack{opacity:.55}
 .childList{border:1px solid var(--line);border-radius:4px;overflow:hidden;margin-top:14px;background:var(--bg)}
 .childRow{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--line);transition:background .12s;color:var(--text)}
@@ -262,7 +263,6 @@ html[data-theme=light] #themeBtn::before{-webkit-mask-image:var(--i-moon);mask-i
  #top .iconBtn{width:30px;padding:0}
  #top button::before{width:14px;height:14px;flex:0 0 14px;-webkit-mask-size:14px;mask-size:14px}
  #topRight{gap:2px}
- #crumb{flex:1 1 100%;order:10;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;font-size:12px;line-height:1.45}
  #doc{padding:20px 16px 72px}
  .inner h1{font-size:1.5em}
  .sheetTabs .chip{padding:0 11px}
@@ -293,7 +293,6 @@ html[data-theme=light] #themeBtn::before{-webkit-mask-image:var(--i-moon);mask-i
  <main id="main">
   <div id="top">
    <button id="menuBtn" title="목차" aria-label="목차">목차</button>
-   <div id="crumb">작업실</div>
    <div id="topRight">
     <button id="backBtn" class="iconBtn" title="뒤로" aria-label="뒤로" style="display:none"></button>
     <button id="homeBtn" class="iconBtn" title="홈" aria-label="홈"></button>
@@ -491,7 +490,7 @@ async function loadTree(force,keepCurrent){
    else{
     const start=findStartFolder();
     if(start)openBase(start);
-    else{$("#crumb").textContent=tree.path||tree.name;clearBody("문서를 선택하세요. 폴더 이름을 누르면 모아보기로 열립니다.");updateBackBtn()}
+    else{clearBody("문서를 선택하세요. 폴더 이름을 누르면 모아보기로 열립니다.");updateBackBtn()}
    }
   }
  }catch(e){
@@ -602,7 +601,6 @@ function goHome(){
  if(!start){
   resetNav();
   clearBody("문서를 선택하세요. 폴더 이름을 누르면 모아보기로 열립니다.");
-  if(currentTree)$("#crumb").textContent=currentTree.path||currentTree.name||"작업실";
   updateBackBtn();
   return;
  }
@@ -675,7 +673,6 @@ function renderBase(){
  const e=navStack[0];
  if(e){renderEntry(e);return}
  clearBody("문서를 선택하세요. 폴더 이름을 누르면 모아보기로 열립니다.");
- if(currentTree)$("#crumb").textContent=currentTree.path||currentTree.name||"작업실";
  updateBackBtn();
 }
 function hideOverlayUI(name){
@@ -846,9 +843,8 @@ function setOrig(url){
  else{ob.style.display="none";ob.onclick=null}
 }
 function showDoc(d){
- $("#crumb").textContent=d.path||d.title||"";
  setOrig(d.url);
- $("#inner").innerHTML='<div class="docBody">'+renderMarkdown(d.markdown||"")+"</div>";
+ $("#inner").innerHTML=metaRowHtml(currentNode,false)+'<div class="docBody">'+renderMarkdown(d.markdown||"")+"</div>";
  $("#doc").scrollTop=0;
 }
 const GROUP_COLS=["플롯","플롯 구분","구분","챕터","분류","그룹"];
@@ -965,9 +961,8 @@ function bindSheet(d,uid){
  draw();
 }
 function showSheet(d){
- $("#crumb").textContent=d.path||d.title||"";
  setOrig(d.url);
- $("#inner").innerHTML=sheetHtml(d,"main");
+ $("#inner").innerHTML=metaRowHtml(currentNode,false)+sheetHtml(d,"main");
  bindSheet(d,"main");
  $("#doc").scrollTop=0;
 }
@@ -989,10 +984,9 @@ function findDemoNode(id,node){
  return null;
 }
 function showFolder(d,node){
- $("#crumb").textContent=(node&&node.path)||d.path||d.title||"";
  setOrig(d.url);
  const title=(node&&node.name)||d.title||"";
- let html=folderBarHtml(title,false);
+ let html=metaRowHtml(node,true,false)+'<h1>'+esc(title)+'</h1>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
  const visible=kids.filter(c=>{if(c.type==="folder")return true;const base=c.name.replace(/\.(md|txt)$/i,"");return !kids.some(f=>f.type==="folder"&&f.name===base)});
@@ -1007,9 +1001,40 @@ function showFolder(d,node){
  bindCollectToggle(node,false);
  $("#doc").scrollTop=0;
 }
-/* ===== v0.8 폴더 머리글: 제목 + 모아서 보기 단일 토글 스위치 ===== */
-function folderBarHtml(title,on){
- return '<div class="folderBar"><h1>'+esc(title)+'</h1><label class="switch" title="모아서 보기"><input type="checkbox" id="collectToggle" role="switch" aria-label="모아서 보기"'+(on?' checked':'')+'><span class="swTrack"></span><span class="swTxt">모아서 보기</span></label></div>';
+/* ===== v0.8.1 본문 최상단 메타 줄: 루트·자신을 제외한 중간 폴더 경로(클릭 이동) + 모아서 보기 토글(스위치만) ===== */
+function findNodeByPath(p){
+ if(!currentTree||!p)return null;
+ let hit=null;
+ (function walk(n){if(hit)return;if((n.path||"")===p){hit=n;return}(n.children||[]).forEach(c=>{if(!hit)walk(c)})})(currentTree);
+ return hit;
+}
+function ancestorFolders(node){
+ if(!node)return [];
+ let base=node;
+ if(!base._parent&&base.id){const tn=findTreeNode(base.id);if(tn)base=tn}
+ const chain=[];let cur=base._parent;
+ while(cur){if(cur._parent)chain.unshift(cur);cur=cur._parent}
+ if(chain.length)return chain;
+ /* 스냅샷 노드에 _parent가 없을 때 경로 문자열로 보완(루트 조각·자기 자신 제외) */
+ const parts=String(node.path||"").split("/").filter(Boolean);
+ const out=[];
+ for(let i=1;i<parts.length-1;i++){const n=findNodeByPath(parts.slice(0,i+1).join("/"));if(n)out.push(n)}
+ return out;
+}
+function pathTrailHtml(node){
+ const chain=ancestorFolders(node);
+ if(!chain.length)return '<div class="pathTrail" aria-hidden="true"></div>';
+ let inner="";
+ chain.forEach((f,i)=>{
+  if(i)inner+='<span class="sep" aria-hidden="true"> / </span>';
+  const nm=String(f.name||f.title||"").trim();
+  inner+='<a href="#" data-goto-id="'+esc(f.id)+'" title="'+esc(nm)+'" aria-label="'+esc(nm)+' 폴더로 이동">'+esc(nm)+"</a>";
+ });
+ return '<div class="pathTrail">'+inner+"</div>";
+}
+function metaRowHtml(node,showToggle,on){
+ const sw=showToggle?'<label class="switch" title="모아서 보기"><input type="checkbox" id="collectToggle" role="switch" aria-label="모아서 보기"'+(on?' checked':'')+'><span class="swTrack"></span></label>':"";
+ return '<div class="metaRow">'+pathTrailHtml(node)+sw+"</div>";
 }
 function bindCollectToggle(node,on){
  const tg=document.querySelector("#collectToggle");if(!tg||!node)return;
@@ -1045,7 +1070,7 @@ function collectPref(id){try{return JSON.parse(localStorage.getItem("collectFold
 function setCollectPref(id,v){try{const o=JSON.parse(localStorage.getItem("collectFolders")||"{}");if(v)o[id]=1;else delete o[id];localStorage.setItem("collectFolders",JSON.stringify(o))}catch(e){}}
 function showCollect(d,node){
  const items=d.items||[];
- let html=folderBarHtml(node.name,true);
+ let html=metaRowHtml(node,true,true)+'<h1>'+esc(node.name||d.title||"")+'</h1>';
  items.forEach((it,idx)=>{
   html+='<section class="folderItem"><div class="fiHead"><span class="path">'+esc((it.path||it.title||"").split("/").pop().replace(/\.(md|txt)$/i,""))+"</span></div>";
   if(it.type==="sheet")html+=sheetHtml(it,"f"+idx);else html+=renderMarkdown(it.markdown||"");
@@ -1091,6 +1116,8 @@ async function openNode(node,keepScroll,force,opts){
  finally{updateBackBtn()}
 }
 $("#inner").addEventListener("click",e=>{
+ const pl=e.target.closest("[data-goto-id]");
+ if(pl){e.preventDefault();const p=findTreeNode(pl.dataset.gotoId);if(p)openNode(p);return}
  const a=e.target.closest("[data-internal-id]");
  if(!a)return;
  e.preventDefault();

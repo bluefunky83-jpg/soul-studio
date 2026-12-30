@@ -64,3 +64,11 @@
 - `Code.gs`: `buildTree_` 파일 노드에 `modifiedTime: f.getLastUpdated().toISOString()` 추가(1줄). `index.html`은 타임스탬프 필드가 없어도 오류 없이 동작.
 - 무변경: `localStorage` 키(`dwv_api`, `dwv_token`, `dwv_theme`, `dwv_fs`, `dwv_cache_*`, `collectFolders`), `SHEET_TEMPLATE(_OVERRIDES)`, v0.7 뒤로가기(`popstate`)·오버레이 히스토리·캐시/새로고침·모아보기, `sw.js`, `manifest.json`, 아이콘. 컬러 이모지 없음·단색 SVG·`word-break: keep-all` 유지.
 - 검증: 헤드리스 Chromium(데스크톱 1440·모바일 390) 모의 API·구 API·데모·실서버 라이브에서 상단 바 한 줄 정렬·가로 스크롤 0, 홈·뒤로·새로고침, 설정 모달(글자·테마·데모), 최근 24시간 탭(필터·제외·정렬·클릭 이동·구버전 안내), 목차 폴더 자체 펼침, v0.7 회귀 항목 통과.
+
+## v0.8.1 (2026-12-30)
+- 상단 바(`#top`)의 풀 경로 브레드크럼(`#crumb`) 제거 — 상단 바는 `목차`(모바일)·우측 아이콘 버튼만 남아 한 줄 유지.
+- 본문/폴더/시트 최상단·제목(`h1`) 바로 윗줄에 `.metaRow` 추가. 왼쪽은 루트(최상위 root 폴더)와 현재 자신을 제외한 중간 폴더 경로(`폴더A / 폴더B`)를 `text-overflow:ellipsis` 한 줄로 표시하고 각 폴더 이름은 클릭 시 해당 폴더로 이동(`data-goto-id`, `#inner` 클릭 위임). 화살표 없음. 중간 폴더가 없으면(예: `AI 공통 작업실`) 왼쪽은 빈 자리만 유지.
+- `모아서 보기` 토글(`#collectToggle`)은 폴더 뷰(일반 목록·모아보기)에서만 `.metaRow` 오른쪽에 고정 표시, 문서/시트 뷰에서는 토글 없이 경로만 표시. 제목 `h1`이 여러 줄로 길어져도 토글은 `.metaRow` 안에서 우측 상단 고정(같은 줄 밀림 없음).
+- 토글은 스위치만 표시(보이는 `모아서 보기` 텍스트 제거, `aria-label="모아서 보기"`·`title="모아서 보기"`·`role="switch"` 유지). 터치 영역 44×30.
+- 무변경: v0.8 상단 바 버튼(`#backBtn`·`#homeBtn`·`#refreshBtn`·`#openOrig`·`#cfgBtn`), 최근 24시간 탭, 설정 모달(글자 크기·테마), `AI 공통 작업실` 시작 화면, 뒤로가기 `popstate`·오버레이 히스토리, `collectFolders` 저장·자동 모아보기, `Code.gs`, `sw.js`, `manifest.json`, 아이콘, localStorage 키.
+- 검증: 헤드리스 Chromium(데스크톱 1440·모바일 390) 데모·모의 API 99항목 통과 — 상단 바 한 줄·`#crumb` 없음, 중간 폴더 경로(링크 ID·구분자`/`), 클릭 이동·뒤로가기, 긴 제목 2~3줄에서도 토글 `.metaRow` 고정·우측 정렬, 긴 경로 `ellipsis`(데스크톱 852px/669px·모바일 852px/307px), 문서/시트 토글 없음, 루트 폴더 왼쪽 빈 자리, 페이지 가로 스크롤 0, 콘솔 오류 0.
