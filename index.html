@@ -1022,8 +1022,12 @@ async function loadCollect(node){
  const tg=document.querySelector("#collectToggle");
  if(tg)tg.disabled=true;
  try{
-  let data=cacheGet("folder_"+node.id);
-  if(!data){data=await api("folder",{id:node.id});cacheSet("folder_"+node.id,data)}
+  let data;
+  if(demoMode){data=demoFolderItems(findDemoNode(node.id)||node)}
+  else{
+   data=cacheGet("folder_"+node.id);
+   if(!data){data=await api("folder",{id:node.id});cacheSet("folder_"+node.id,data)}
+  }
   showCollect(data,node);pushViewEntry(node,"collect");
  }catch(e){
   setCollectPref(node.id,false);
