@@ -312,7 +312,7 @@ a:hover{text-decoration-color:var(--accent)}
 .timelineActions button{height:auto;padding:4px 2px;border:none;border-radius:0;background:none;color:var(--muted);font-size:calc(13px*var(--fs,1));line-height:1.4;white-space:nowrap}
 .timelineActions button:hover{background:none;color:var(--text)}
 .timelineList{min-width:0}
-.timelineCols,.timelineRow{display:grid;grid-template-columns:40px 136px minmax(0,1fr) 16px;column-gap:14px;align-items:start;min-width:0}
+.timelineCols,.timelineRow{display:grid;grid-template-columns:40px 136px minmax(0,1fr) 16px;column-gap:14px;align-items:center;min-width:0}
 .timelineCols.has-plot,.timelineRow.has-plot{grid-template-columns:40px 136px minmax(0,1fr) 128px 16px}
 .timelineCols.has-state:not(.has-plot),.timelineRow.has-state:not(.has-plot){grid-template-columns:40px 136px minmax(0,1fr) 48px 16px}
 .timelineCols.has-plot.has-state,.timelineRow.has-plot.has-state{grid-template-columns:40px 136px minmax(0,1fr) 118px 48px 16px}
@@ -328,7 +328,7 @@ a:hover{text-decoration-color:var(--accent)}
 .timelineCols.has-plot.has-state .c-chev{grid-column:6}
 .timelineItem{border-bottom:1px solid var(--line)}
 .timelineItem:last-child{border-bottom:none}
-.timelineRow{width:100%;height:auto;padding:10px 2px;margin:0;border:none;border-radius:0;background:none;color:var(--text);text-align:left;white-space:normal;cursor:pointer;transition:background .12s}
+.timelineRow{width:100%;height:auto;padding:14px 2px;margin:0;border:none;border-radius:0;background:none;color:var(--text);text-align:left;white-space:normal;cursor:pointer;transition:background .12s}
 .timelineRow:hover{background:var(--hover)}
 .timelineRow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .timelineRow .tlOrder{grid-column:1;color:var(--muted);font-size:calc(13.5px*var(--fs,1));font-variant-numeric:tabular-nums;line-height:1.55}
@@ -683,7 +683,7 @@ async function loadTree(force,keepCurrent){
    resetNav();
    if(demoMode)openBase(findTreeNode("demo-doc-plan"));
    else{
-    const start=findStartFolder();
+    const hid=location.hash.slice(1);const hn=hid?findTreeNode(hid):null;const start=hn||findStartFolder();
     if(start)openBase(start);
     else{clearBody("문서를 선택하세요. 폴더 이름을 누르면 모아보기로 열립니다.");updateBackBtn()}
    }
@@ -890,13 +890,13 @@ function resetNav(){
  history.replaceState({dwv:1,kind:"base"},"");
  if(overlayStack.length)history.pushState({dwv:1,kind:"overlay"},"");
 }
-function openBase(node){
+function openBase(node){if(node&&node.id){try{history.replaceState(history.state,"","#"+node.id)}catch(e){}}
  const v=node?snapNode(node,node.type==="folder"?(collectPref(node.id)?"collect":"folder"):node.type):null;
  navStack[0]=v;navIdx=0;
  if(node)openNode(node,false,false,{noHistory:true,asBase:true});
  else updateBackBtn();
 }
-function pushNav(entry){
+function pushNav(entry){try{history.replaceState(history.state,"","#"+entry.id)}catch(e){}
  const cur=navStack[navIdx];
  if(cur&&cur.id===entry.id&&cur.type===entry.type&&(cur.view||"")===(entry.view||""))return false;
  navStack.length=navIdx+1;navStack.push(entry);navIdx=navStack.length-1;
