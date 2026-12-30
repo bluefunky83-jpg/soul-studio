@@ -1182,7 +1182,7 @@ function parseTimeline(rows){
   if(!parts.length)detailHtml='<p class="muted">상세 내용이 없습니다.</p>';
   else if(parts.length===1)detailHtml='<p>'+parts[0].html+'</p>';
   else detailHtml='<dl class="timelineDl">'+parts.map(p=>'<dt>'+esc(p.label||"내용")+'</dt><dd>'+p.html+'</dd>').join("")+'</dl>';
-  items.push({idx,order,orderNum:isNaN(num)?1e9:num,date,title,plot,tags,state,detailHtml});
+  items.push({idx,order,orderNum:isNaN(num)?1e9:num,date,title,plot,tags,state,detailHtml,hasDetail:parts.length>0});
  });
  return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯"};
 }
@@ -1197,7 +1197,7 @@ function timelineListHtml(model,st){
  items.sort((a,b)=>st.asc?((a.orderNum-b.orderNum)||(a.idx-b.idx)):((b.orderNum-a.orderNum)||(b.idx-a.idx)));
  const cls='timelineCols'+(model.hasPlot?' has-plot':'')+(model.hasState?' has-state':'');
  const rcls='timelineRow'+(model.hasPlot?' has-plot':'')+(model.hasState?' has-state':'');
- let h='<div class="'+cls+'"><span class="c-order">순서</span><span class="c-date">날짜</span><span class="c-name">씬 제목</span>'
+ let h='<div class="'+cls+'"><span class="c-order">순서</span><span class="c-date">날짜</span><span class="c-name">사건</span>'
   +(model.hasPlot?'<span class="c-plot">'+esc(model.plotLabel)+'</span>':'')
   +(model.hasState?'<span class="c-state">상태</span>':'')
   +'<span class="c-chev" aria-hidden="true"></span></div>';
@@ -1213,7 +1213,7 @@ function timelineListHtml(model,st){
     +(model.hasPlot?'<span class="tlPlot">'+esc(it.plot)+'</span>':'')
     +(model.hasState?'<span class="tlState">'+esc(it.state)+'</span>':'')
    +'</span>'
-   +'<span class="tlChev" aria-hidden="true"></span>'
+   +(it.hasDetail?'<span class="tlChev" aria-hidden="true"></span>':'<span></span>')
    +'</button>'
    +'<div class="timelineDetail" data-tl-detail="'+it.idx+'"'+(open?'':' hidden')+'>'+it.detailHtml+'</div>'
    +'</div>';
@@ -1306,9 +1306,11 @@ function accordionTableHtml(rows,title){
  t+='</tr>';
  rows.slice(1).forEach((r,ri)=>{
   t+='<tr class="accordionRow">';
+  const _dIdx=cfg.detail.length?cfg.detail:header.map((_,i)=>i).filter(i=>i!==cfg.titleIdx);
+  const _has=_dIdx.some(i=>String(r[i]??"").trim());
   cfg.summary.forEach(i=>{
    const v=String(r[i]??"");
-   if(i===cfg.titleIdx)t+='<td class="colTitle"><button type="button" class="accordionTitle" data-accordion-toggle aria-expanded="false">'+mdInline(v)+'</button></td>';
+   if(i===cfg.titleIdx)t+=_has?'<td class="colTitle"><button type="button" class="accordionTitle" data-accordion-toggle aria-expanded="false">'+mdInline(v)+'</button></td>':'<td class="colTitle">'+mdInline(v)+'</td>';
    else t+='<td>'+mdInline(v)+'</td>';
   });
   t+='</tr><tr class="accordionDetail" hidden><td colspan="'+cfg.summary.length+'"><dl>';
