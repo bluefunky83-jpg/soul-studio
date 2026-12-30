@@ -276,6 +276,71 @@ a:hover{text-decoration-color:var(--accent)}
 .gridIcon svg{display:block;width:48px;height:48px}
 .gridName{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-width:100%;font-size:calc(12.5px*var(--fs,1));line-height:1.4;text-align:center;word-break:keep-all;overflow-wrap:anywhere}
 
+/* ===== v1.1 타임라인 시트 — 아코디언 리스트 (시안 2026-12-30) ===== */
+.timelineView{min-width:0}
+.timelineCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px 8px;margin:2px 0 18px;min-width:0}
+.timelineHead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.timelineCard .timelineTitle{margin:0;font-size:calc(26px*var(--fs,1));font-weight:800;letter-spacing:-.02em;line-height:1.2;color:var(--text)}
+.timelineSort{flex:0 0 auto;height:auto;padding:4px 2px;border:none;border-radius:0;background:none;color:var(--muted);font-size:calc(13px*var(--fs,1));line-height:1.4;white-space:nowrap}
+.timelineSort:hover{background:none;color:var(--text)}
+.timelineBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 16px}
+.timelineFilterWrap{position:relative;min-width:0}
+.timelineFilter{display:inline-flex;align-items:center;gap:4px;height:auto;padding:4px 2px;border:none;border-radius:0;background:none;color:var(--muted);font-size:calc(13px*var(--fs,1));line-height:1.4;white-space:nowrap}
+.timelineFilter:hover{background:none;color:var(--text)}
+.timelineFilter::after{content:"";width:11px;height:11px;flex:0 0 11px;background:currentColor;-webkit-mask:var(--i-chev) center/11px no-repeat;mask:var(--i-chev) center/11px no-repeat;transform:rotate(90deg);opacity:.8}
+.timelineFilter[aria-expanded="true"]::after{transform:rotate(-90deg)}
+.timelineMenu{position:absolute;left:0;top:calc(100% + 4px);z-index:12;min-width:184px;max-width:76vw;max-height:300px;overflow:auto;padding:4px;background:var(--card);border:1px solid var(--line2);border-radius:8px;box-shadow:var(--shadow)}
+.timelineMenu[hidden]{display:none}
+.timelineMenuItem{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:auto;padding:8px 10px;border:none;border-radius:4px;background:none;color:var(--text);font-size:calc(13px*var(--fs,1));text-align:left;white-space:nowrap}
+.timelineMenuItem:hover{background:var(--hover)}
+.timelineMenuItem .cnt{color:var(--muted);font-size:.88em;font-variant-numeric:tabular-nums}
+.timelineMenuItem.on{color:var(--accent);font-weight:700}
+.timelineActions{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.timelineActions button{height:auto;padding:4px 2px;border:none;border-radius:0;background:none;color:var(--muted);font-size:calc(13px*var(--fs,1));line-height:1.4;white-space:nowrap}
+.timelineActions button:hover{background:none;color:var(--text)}
+.timelineList{min-width:0}
+.timelineCols,.timelineRow{display:grid;grid-template-columns:40px 136px minmax(0,1fr) 16px;column-gap:14px;align-items:center;min-width:0}
+.timelineCols.has-plot,.timelineRow.has-plot{grid-template-columns:40px 136px minmax(0,1fr) 128px 16px}
+.timelineCols.has-state:not(.has-plot),.timelineRow.has-state:not(.has-plot){grid-template-columns:40px 136px minmax(0,1fr) 48px 16px}
+.timelineCols.has-plot.has-state,.timelineRow.has-plot.has-state{grid-template-columns:40px 136px minmax(0,1fr) 118px 48px 16px}
+.timelineCols{padding:8px 2px 9px;border-bottom:1px solid var(--line);color:var(--muted);font-size:calc(12.5px*var(--fs,1));line-height:1.3}
+.timelineCols .c-order{grid-column:1}
+.timelineCols .c-date{grid-column:2}
+.timelineCols .c-name{grid-column:3;white-space:nowrap}
+.timelineCols .c-plot{grid-column:4}
+.timelineCols .c-state{grid-column:4}
+.timelineCols.has-plot .c-state{grid-column:5}
+.timelineCols .c-chev{grid-column:4}
+.timelineCols.has-plot .c-chev{grid-column:5}
+.timelineCols.has-plot.has-state .c-chev{grid-column:6}
+.timelineItem{border-bottom:1px solid var(--line)}
+.timelineItem:last-child{border-bottom:none}
+.timelineRow{width:100%;height:auto;padding:14px 2px;margin:0;border:none;border-radius:0;background:none;color:var(--text);text-align:left;white-space:normal;cursor:pointer;transition:background .12s}
+.timelineRow:hover{background:var(--hover)}
+.timelineRow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.timelineRow .tlOrder{grid-column:1;color:var(--muted);font-size:calc(13.5px*var(--fs,1));font-variant-numeric:tabular-nums;line-height:1.55}
+.timelineRow .tlMeta{display:contents}
+.timelineRow .tlDate{grid-column:2;color:var(--text);font-size:calc(13.5px*var(--fs,1));line-height:1.55;word-break:keep-all}
+.timelineRow .tlName{grid-column:3;font-size:calc(15px*var(--fs,1));font-weight:700;line-height:1.45;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.timelineRow .tlPlot{grid-column:4;color:var(--text);font-size:calc(13.5px*var(--fs,1));line-height:1.55;word-break:keep-all}
+.timelineRow .tlState{grid-column:4;color:var(--text);font-size:calc(13.5px*var(--fs,1));line-height:1.55;white-space:nowrap}
+.timelineRow.has-plot .tlState{grid-column:5}
+.timelineRow .tlChev{grid-column:4;justify-self:end;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px}
+.timelineRow.has-plot .tlChev{grid-column:5}
+.timelineRow.has-plot.has-state .tlChev{grid-column:6}
+.tlChev::before{content:"";display:block;width:14px;height:14px;background:var(--muted);-webkit-mask:var(--i-chev) center/14px no-repeat;mask:var(--i-chev) center/14px no-repeat;transition:transform .15s ease,background .12s}
+.timelineRow:hover .tlChev::before{background:var(--text)}
+.timelineRow[aria-expanded="true"] .tlChev::before{transform:rotate(90deg);background:var(--accent)}
+.timelineDetail{margin:0 0 14px;padding:13px 16px 14px;background:var(--panel);border-radius:8px;font-size:calc(14px*var(--fs,1));line-height:1.75;color:var(--text);word-break:keep-all}
+.timelineDetail[hidden]{display:none}
+.timelineDetail p{margin:0}
+.timelineDetail p+p{margin-top:8px}
+.timelineDetail .timelineDl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;align-items:start}
+.timelineDetail dt{color:var(--muted);font-size:.88em;line-height:1.75;white-space:nowrap}
+.timelineDetail dd{margin:0;white-space:pre-wrap;line-height:1.75;min-width:0}
+.timelineDetail dd.muted,.timelineDetail p.muted{color:var(--muted)}
+.timelineEmpty{padding:18px 2px;color:var(--muted);font-size:calc(13.5px*var(--fs,1))}
+
 /* ===== 설정 모달 ===== */
 #cfgModal{display:none;position:fixed;inset:0;z-index:40;background:rgba(8,9,11,.55);align-items:center;justify-content:center;padding:16px}
 html[data-theme=light] #cfgModal{background:rgba(20,22,26,.32)}
@@ -335,6 +400,19 @@ html[data-theme=light] #themeBtn::before{-webkit-mask-image:var(--i-moon);mask-i
  .gridIcon{width:44px;height:44px;flex:0 0 44px}
  .gridIcon svg{width:44px;height:44px}
  .gridName{font-size:calc(12px*var(--fs,1))}
+ .timelineCard{padding:16px 14px 6px;border-radius:10px}
+ .timelineCard .timelineTitle{font-size:calc(22px*var(--fs,1))}
+ .timelineBar{margin:6px 0 10px}
+ .timelineCols{display:none}
+ .timelineRow,.timelineRow.has-plot,.timelineRow.has-state:not(.has-plot),.timelineRow.has-plot.has-state{grid-template-columns:30px minmax(0,1fr) 16px;row-gap:3px;column-gap:8px;align-items:center;padding:13px 2px}
+ .timelineRow .tlOrder,.timelineRow .tlName,.timelineRow .tlChev,.timelineRow.has-plot .tlChev,.timelineRow.has-plot.has-state .tlChev{grid-row:1}
+ .timelineRow .tlOrder{grid-column:1}
+ .timelineRow .tlName{grid-column:2;-webkit-line-clamp:2}
+ .timelineRow .tlChev{grid-column:3}
+ .timelineRow .tlMeta{display:flex;grid-column:2;grid-row:2;flex-wrap:wrap;align-items:center;min-width:0}
+ .timelineRow .tlDate,.timelineRow .tlPlot,.timelineRow .tlState{grid-column:auto;font-size:calc(12.5px*var(--fs,1));line-height:1.5;color:var(--muted);white-space:normal}
+ .timelineRow .tlPlot::before,.timelineRow .tlState::before{content:"·";margin:0 6px;color:var(--muted);opacity:.7}
+ .timelineDetail{padding:12px 13px 13px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -583,9 +661,9 @@ async function loadTree(force,keepCurrent){
  $("#tree").innerHTML='<div class="muted" style="padding:8px">불러오는 중…</div>';
  try{
   let tree;
-  if(demoMode)tree=DEMO_TREE;
-  else if(!force&&(tree=cacheGet("tree"))){tree=tree;(async()=>{try{const t=(await api("tree")).tree;cacheSet("tree",t);if(demoMode)return;currentTree=t;$("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(t,null);computeLatestMods(t);renderTree(t,$("#tree"),0);renderRecent();markSelected(currentNode&&currentNode.id)}catch(e){}})()}
-  else{tree=(await api("tree")).tree;cacheSet("tree",tree)}
+  if(demoMode)tree=normalizeTreeSheets(DEMO_TREE);
+  else if(!force&&(tree=cacheGet("tree"))){tree=normalizeTreeSheets(tree);(async()=>{try{const t=normalizeTreeSheets((await api("tree")).tree);cacheSet("tree",t);if(demoMode)return;currentTree=t;$("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(t,null);computeLatestMods(t);renderTree(t,$("#tree"),0);renderRecent();markSelected(currentNode&&currentNode.id)}catch(e){}})()}
+  else{tree=normalizeTreeSheets((await api("tree")).tree);cacheSet("tree",tree)}
   currentTree=tree;
   $("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(tree,null);computeLatestMods(tree);renderTree(tree,$("#tree"),0);renderRecent();
   if(!keepCurrent){
@@ -658,6 +736,20 @@ function nodeModTs(n){
  if(!n)return null;
  if(n._latestMod!==undefined)return n._latestMod;
  const t=nodeTimes(n);return t.mod!=null?t.mod:t.cre;
+}
+/* v1.1 같은 부모 안에 같은 이름의 '시트'와 '폴더'가 함께 있으면(예: 영혼_리메이크/설정 아래 타임라인 시트 + 타임라인 폴더)
+   시트를 우선한다 — 폴더와 그 하위 쪼개진 문서들은 트리에서 숨기고 시트 노드만 남긴다. 표지 .md/Docs 문서 규칙은 그대로. */
+function normalizeTreeSheets(root){
+ (function walk(n){
+  const kids=n.children||[];
+  if(kids.length){
+   const sheetNames=new Set(kids.filter(c=>c.type==="sheet").map(c=>cleanName(c.name).toLowerCase()));
+   const kept=kids.filter(c=>!(c.type==="folder"&&sheetNames.has(cleanName(c.name).toLowerCase())));
+   if(kept.length!==kids.length)n.children=kept;
+   n.children.forEach(walk);
+  }
+ })(root);
+ return root;
 }
 /* v1.0.1 폴더 수정 날짜: Code.gs 수정 없이 트리를 읽은 뒤 각 폴더의 하위 모든 문서·시트·폴더 중 가장 최신 수정시각(폴더 자체 수정시각도 비교)을 폴더 노드 _latestMod에 계산 */
 function computeLatestMods(root){
@@ -1006,6 +1098,181 @@ const SHEET_TEMPLATE_OVERRIDES={
  "씬리스트":{titleCols:["내용"],summaryCols:["회차","내용","플롯 구분","작업상태","장소"],detailCols:["작업 메모"]},
  "타임라인":{titleCols:["내용"],summaryCols:["년도","내용","분류"],detailCols:[]}
 };
+/* ===== v1.1 타임라인 시트 — 아코디언 리스트 =====
+   적용: 시트 탭 이름/문서 제목에 '타임라인'이 있거나, 헤더에 순서/날짜(년도·시기)+씬 제목(제목·사건·내용) 구조가 있을 때.
+   컬럼 매핑: 순서·날짜·씬 제목·플롯·상태가 있으면 그대로, 실제 시트처럼 [내용, 년도, 분류] 구조면
+   '01 · 1806년 후보'를 순서(01)+날짜(1806년 후보)로 나누고 내용의 첫 문장을 굵은 제목, 분류를 플롯으로,
+   펼친 상세 박스에는 내용 전체를 보여 준다. 상태 열은 실제 컬럼이 있을 때만 표시. */
+const TL_MODELS={};
+const TL_STATES={};
+function tlStateOf(uid){if(!TL_STATES[uid])TL_STATES[uid]={asc:true,filter:"",open:new Set()};return TL_STATES[uid]}
+function isTimelineSheet(title,rows){
+ const t=String(title||"");
+ const header=((rows&&rows[0])||[]).map(c=>String(c??"").trim());
+ const has=n=>header.includes(n);
+ if(/타임라인/.test(t))return true;
+ return (has("순서")||has("번호"))&&(has("날짜")||has("년도")||has("시기"))&&["씬 제목","제목","사건","내용"].some(has);
+}
+function tlFindCol(header,names){for(const n of names){const i=header.indexOf(n);if(i>=0)return i}return -1}
+function tlSplitOrder(raw){
+ const s=String(raw??"").trim();
+ const m=s.match(/^(\d{1,3})\s*[·•∙.:：\-–—)）、]\s*(.+)$/);
+ if(m)return{order:m[1],date:m[2].trim()};
+ const m2=s.match(/^(\d{1,2})\s+(.+)$/);
+ if(m2)return{order:m2[1],date:m2[2].trim()};
+ return{order:"",date:s};
+}
+function tlFirstSentence(text){
+ const s=String(text||"").trim().replace(/\s+/g," ");
+ if(!s)return "";
+ const m=s.match(/^([\s\S]{2,}?[.!?。！？])(?=\s|$)/);
+ let t=(m?m[1]:s).replace(/[.!?。！？]+$/,"").trim();
+ if(t.length>44){
+  const cut=s.slice(0,40).trim();
+  const sp=cut.replace(/\s+\S*$/,"");
+  t=(sp.length>=6?sp:cut)+"…";
+ }
+ return t;
+}
+function parseTimeline(rows){
+ const header=((rows&&rows[0])||[]).map(c=>String(c??"").trim());
+ const iOrder=tlFindCol(header,["순서","번호","No","NO","no"]);
+ const iDate=tlFindCol(header,["날짜","년도","시기"]);
+ const iScene=tlFindCol(header,["씬 제목","제목","사건","씬","장면"]);
+ const iContent=tlFindCol(header,["내용","본문","상세 내용","상세","설명"]);
+ const iPlot=tlFindCol(header,["플롯","분류","플롯 구분"]);
+ const iState=tlFindCol(header,["상태","작업상태"]);
+ const derivedTitle=iScene<0;
+ const detailCols=[];
+ if(iContent>=0&&iScene>=0&&iContent!==iScene)detailCols.push(iContent);
+ ["상세 내용","상세","설명","비고","메모"].forEach(n=>{const i=header.indexOf(n);if(i>=0&&i!==iScene&&i!==iContent&&!detailCols.includes(i))detailCols.push(i)});
+ const items=[];const plots=[];const plotCount={};
+ (rows||[]).slice(1).forEach((r,idx)=>{
+  const cells=Array.isArray(r)?r:[];
+  const rawDate=iDate>=0?String(cells[iDate]??"").trim():"";
+  const rawOrder=iOrder>=0?String(cells[iOrder]??"").trim():"";
+  let order=rawOrder,date=rawDate;
+  if(!order){const sp=tlSplitOrder(rawDate);order=sp.order;date=sp.date}
+  if(/^\d+$/.test(order))order=order.padStart(2,"0");
+  if(!order)order=String(idx+1).padStart(2,"0");
+  const num=parseInt(order,10);
+  const content=iContent>=0?String(cells[iContent]??"").trim():"";
+  const sceneText=iScene>=0?String(cells[iScene]??"").trim():"";
+  const title=derivedTitle?tlFirstSentence(content):sceneText;
+  const plot=iPlot>=0?String(cells[iPlot]??"").trim():"";
+  const state=iState>=0?String(cells[iState]??"").trim():"";
+  const tags=plot?plot.split(/[,、/·•|]/).map(x=>x.trim()).filter(Boolean):[];
+  tags.forEach(tg=>{if(!(tg in plotCount)){plotCount[tg]=0;plots.push(tg)}plotCount[tg]++});
+  const parts=[];
+  if(derivedTitle){if(content)parts.push({label:"",html:mdInline(content)})}
+  detailCols.forEach(di=>{const v=String(cells[di]??"").trim();if(v)parts.push({label:header[di]||"상세",html:mdInline(v)})});
+  let detailHtml;
+  if(!parts.length)detailHtml='<p class="muted">상세 내용이 없습니다.</p>';
+  else if(parts.length===1)detailHtml='<p>'+parts[0].html+'</p>';
+  else detailHtml='<dl class="timelineDl">'+parts.map(p=>'<dt>'+esc(p.label||"내용")+'</dt><dd>'+p.html+'</dd>').join("")+'</dl>';
+  items.push({idx,order,orderNum:isNaN(num)?1e9:num,date,title,plot,tags,state,detailHtml});
+ });
+ return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯"};
+}
+function timelineMenuHtml(model,st){
+ let h='<button type="button" class="timelineMenuItem'+(st.filter?"":" on")+'" role="option" aria-selected="'+(st.filter?"false":"true")+'" data-tl-plot="">전체 플롯<span class="cnt">'+model.items.length+'</span></button>';
+ model.plots.forEach(p=>{h+='<button type="button" class="timelineMenuItem'+(st.filter===p?" on":"")+'" role="option" aria-selected="'+(st.filter===p?"true":"false")+'" data-tl-plot="'+esc(p)+'">'+esc(p)+'<span class="cnt">'+model.plotCount[p]+'</span></button>'});
+ return h;
+}
+function timelineListHtml(model,st){
+ let items=model.items.slice();
+ if(st.filter)items=items.filter(it=>it.tags.includes(st.filter));
+ items.sort((a,b)=>st.asc?((a.orderNum-b.orderNum)||(a.idx-b.idx)):((b.orderNum-a.orderNum)||(b.idx-a.idx)));
+ const cls='timelineCols'+(model.hasPlot?' has-plot':'')+(model.hasState?' has-state':'');
+ const rcls='timelineRow'+(model.hasPlot?' has-plot':'')+(model.hasState?' has-state':'');
+ let h='<div class="'+cls+'"><span class="c-order">순서</span><span class="c-date">날짜</span><span class="c-name">씬 제목</span>'
+  +(model.hasPlot?'<span class="c-plot">'+esc(model.plotLabel)+'</span>':'')
+  +(model.hasState?'<span class="c-state">상태</span>':'')
+  +'<span class="c-chev" aria-hidden="true"></span></div>';
+ if(!items.length)return h+'<div class="timelineEmpty">'+(st.filter?'이 플롯의 항목이 없습니다.':'항목이 없습니다.')+'</div>';
+ items.forEach(it=>{
+  const open=st.open.has(it.idx);
+  h+='<div class="timelineItem" data-tl-item="'+it.idx+'">'
+   +'<button type="button" class="'+rcls+'" data-tl-row="'+it.idx+'" aria-expanded="'+(open?"true":"false")+'">'
+   +'<span class="tlOrder">'+esc(it.order)+'</span>'
+   +'<span class="tlName">'+mdInline(it.title)+'</span>'
+   +'<span class="tlMeta">'
+    +'<span class="tlDate">'+esc(it.date)+'</span>'
+    +(model.hasPlot?'<span class="tlPlot">'+esc(it.plot)+'</span>':'')
+    +(model.hasState?'<span class="tlState">'+esc(it.state)+'</span>':'')
+   +'</span>'
+   +'<span class="tlChev" aria-hidden="true"></span>'
+   +'</button>'
+   +'<div class="timelineDetail" data-tl-detail="'+it.idx+'"'+(open?'':' hidden')+'>'+it.detailHtml+'</div>'
+   +'</div>';
+ });
+ return h;
+}
+function timelineHtml(rows,title,uid){
+ const model=parseTimeline(rows);TL_MODELS[uid]=model;
+ const st=tlStateOf(uid);
+ return '<section class="timelineCard" data-tl-card="'+uid+'">'
+  +'<div class="timelineHead"><h1 class="timelineTitle">'+esc(title)+'</h1>'
+  +'<button type="button" class="timelineSort" data-tl-sort aria-pressed="'+(st.asc?"false":"true")+'" title="클릭하면 '+(st.asc?"내림차순":"오름차순")+'으로 정렬">'+(st.asc?"시간순 ↑":"시간순 ↓")+'</button></div>'
+  +'<div class="timelineBar">'
+  +(model.hasPlot?'<div class="timelineFilterWrap"><button type="button" class="timelineFilter" data-tl-filter aria-haspopup="listbox" aria-expanded="false">'+esc(st.filter||"전체 플롯")+'</button><div class="timelineMenu" data-tl-menu role="listbox" hidden>'+timelineMenuHtml(model,st)+'</div></div>':'<span></span>')
+  +'<div class="timelineActions"><button type="button" data-tl-expand-all>모두 펼치기</button><button type="button" data-tl-collapse-all>모두 접기</button></div></div>'
+  +'<div class="timelineList" data-tl-list>'+timelineListHtml(model,st)+'</div>'
+  +'</section>';
+}
+function bindTimeline(card,uid){
+ const model=TL_MODELS[uid];if(!model)return;
+ const st=tlStateOf(uid);
+ const list=card.querySelector("[data-tl-list]");
+ const menu=card.querySelector("[data-tl-menu]");
+ const filterBtn=card.querySelector("[data-tl-filter]");
+ const sortBtn=card.querySelector("[data-tl-sort]");
+ const redraw=()=>{list.innerHTML=timelineListHtml(model,st)};
+ if(sortBtn)sortBtn.onclick=()=>{
+  st.asc=!st.asc;
+  sortBtn.textContent=st.asc?"시간순 ↑":"시간순 ↓";
+  sortBtn.setAttribute("aria-pressed",st.asc?"false":"true");
+  sortBtn.title="클릭하면 "+(st.asc?"내림차순":"오름차순")+"으로 정렬";
+  redraw();
+ };
+ if(filterBtn&&menu){
+  filterBtn.onclick=e=>{e.stopPropagation();const open=menu.hidden;menu.hidden=!open;filterBtn.setAttribute("aria-expanded",open?"true":"false")};
+  menu.onclick=e=>{
+   const b=e.target.closest("[data-tl-plot]");if(!b)return;
+   st.filter=b.dataset.tlPlot||"";
+   filterBtn.textContent=st.filter||"전체 플롯";
+   menu.innerHTML=timelineMenuHtml(model,st);
+   menu.hidden=true;filterBtn.setAttribute("aria-expanded","false");
+   redraw();
+  };
+ }
+ card.querySelector("[data-tl-expand-all]").onclick=()=>{
+  list.querySelectorAll("[data-tl-item]").forEach(it=>{
+   const i=+it.dataset.tlItem;st.open.add(i);
+   it.querySelector("[data-tl-row]").setAttribute("aria-expanded","true");
+   it.querySelector("[data-tl-detail]").hidden=false;
+  });
+ };
+ card.querySelector("[data-tl-collapse-all]").onclick=()=>{
+  st.open.clear();
+  list.querySelectorAll("[data-tl-item]").forEach(it=>{
+   it.querySelector("[data-tl-row]").setAttribute("aria-expanded","false");
+   it.querySelector("[data-tl-detail]").hidden=true;
+  });
+ };
+ list.onclick=e=>{
+  const btn=e.target.closest("[data-tl-row]");if(!btn)return;
+  const idx=+btn.dataset.tlRow;const detail=list.querySelector('[data-tl-detail="'+idx+'"]');
+  if(st.open.has(idx)){st.open.delete(idx);btn.setAttribute("aria-expanded","false");detail.hidden=true}
+  else{st.open.add(idx);btn.setAttribute("aria-expanded","true");detail.hidden=false}
+ };
+}
+document.addEventListener("click",e=>{
+ document.querySelectorAll(".timelineMenu:not([hidden])").forEach(m=>{
+  if(e.target.closest(".timelineFilterWrap")===m.parentElement)return;
+  m.hidden=true;const fb=m.parentElement.querySelector("[data-tl-filter]");if(fb)fb.setAttribute("aria-expanded","false");
+ });
+});
 function sheetTemplateFor(title,header){
  const o=SHEET_TEMPLATE_OVERRIDES[title]||{};
  const pick=(names)=>names.map(n=>header.indexOf(n)).filter(i=>i>=0);
@@ -1062,6 +1329,12 @@ function sheetBodyHtml(rows,groupMode,template,title){
 }
 function sheetHtml(d,uid){
  const sheets=d.sheets||[];
+ if(sheets.length===1){
+  const s0=sheets[0]||{};
+  if(isTimelineSheet(cleanName(s0.name||""),s0.rows||[])||isTimelineSheet(cleanName(d.title||""),s0.rows||[])){
+   return '<div class="sheetView timelineView"><div class="sheetBody" data-sheet-body="'+uid+'"></div></div>';
+  }
+ }
  let html='<div class="sheetView"><h1>'+esc(cleanName(d.title||""))+'</h1><div class="tabs sheetTabs" data-sheet-tabs="'+uid+'">';
  sheets.forEach((s,idx)=>{html+='<button class="chip'+(idx===0?" on":"")+'" data-tab="'+idx+'">'+esc(s.name)+"</button>"});
  html+='</div><div class="tabs sheetTemplateBar" data-sheet-template="'+uid+'">'
@@ -1078,11 +1351,24 @@ function bindSheet(d,uid){
  const body=document.querySelector('[data-sheet-body="'+uid+'"]');
  const viewBar=document.querySelector('[data-sheet-view="'+uid+'"]');
  const templateBar=document.querySelector('[data-sheet-template="'+uid+'"]');
+ const tabBar=document.querySelector('[data-sheet-tabs="'+uid+'"]');
+ function timelineTab(){const s=sheets[tab]||{};return isTimelineSheet(cleanName(s.name||""),s.rows||[])||(sheets.length===1&&isTimelineSheet(cleanName(d.title||""),s.rows||[]))}
  function draw(){
   const rows=(sheets[tab]&&sheets[tab].rows)||[];
   const header=(rows[0]||[]).map(c=>String(c??"").trim());
+  if(timelineTab()){
+   if(templateBar)templateBar.style.display="none";
+   if(viewBar)viewBar.style.display="none";
+   if(tabBar&&sheets.length===1)tabBar.style.display="none";
+   const ttl=cleanName((sheets[tab]&&sheets[tab].name)||d.title||"");
+   body.innerHTML=timelineHtml(rows,ttl,uid);
+   const card=body.querySelector("[data-tl-card]");if(card)bindTimeline(card,uid);
+   return;
+  }
+  if(templateBar)templateBar.style.display="";
+  if(tabBar)tabBar.style.display="";
   const hasGroup=header.some(h=>GROUP_COLS.includes(h));
-  viewBar.style.display=hasGroup?"":"none";
+  if(viewBar)viewBar.style.display=hasGroup?"":"none";
   body.innerHTML=sheetBodyHtml(rows,view==="group",template,cleanName(d.title||""));
   body.querySelectorAll("[data-accordion-toggle]").forEach(btn=>{
    btn.onclick=()=>{
@@ -1097,11 +1383,11 @@ function bindSheet(d,uid){
   document.querySelectorAll('[data-sheet-tabs="'+uid+'"] [data-tab]').forEach(x=>x.classList.remove("on"));
   b.classList.add("on");tab=+b.dataset.tab;draw();
  });
- viewBar.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
+ if(viewBar)viewBar.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
   viewBar.querySelectorAll("[data-view]").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");view=b.dataset.view;draw();
  });
- templateBar.querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
+ if(templateBar)templateBar.querySelectorAll("[data-template]").forEach(b=>b.onclick=()=>{
   templateBar.querySelectorAll("[data-template]").forEach(x=>x.classList.remove("on"));
   b.classList.add("on");template=b.dataset.template;draw();
  });
@@ -1250,6 +1536,11 @@ function showCollect(d,node){
 }
 async function openNode(node,keepScroll,force,opts){
  opts=opts||{};
+ /* v1.1 같은 이름의 형제 시트가 있으면 폴더 대신 시트를 연다 */
+ if(node&&node.type==="folder"&&node._parent){
+  const sibSheet=(node._parent.children||[]).find(c=>c.type==="sheet"&&cleanName(c.name).toLowerCase()===cleanName(node.name).toLowerCase());
+  if(sibSheet)node=sibSheet;
+ }
  if(!opts.noHistory&&!opts.asBase){
   const v=node.type==="folder"?(opts.view||(collectPref(node.id)?"collect":"folder")):(opts.view||node.type);
   pushNav(snapNode(node,v));
