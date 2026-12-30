@@ -312,7 +312,7 @@ a:hover{text-decoration-color:var(--accent)}
 .timelineActions button{height:auto;padding:4px 2px;border:none;border-radius:0;background:none;color:var(--muted);font-size:calc(13px*var(--fs,1));line-height:1.4;white-space:nowrap}
 .timelineActions button:hover{background:none;color:var(--text)}
 .timelineList{min-width:0}
-.timelineCols,.timelineRow{display:grid;grid-template-columns:40px 136px minmax(0,1fr) 16px;column-gap:14px;align-items:center;min-width:0}
+.timelineCols,.timelineRow{display:grid;grid-template-columns:40px 136px minmax(0,1fr) 16px;column-gap:14px;align-items:start;min-width:0}
 .timelineCols.has-plot,.timelineRow.has-plot{grid-template-columns:40px 136px minmax(0,1fr) 128px 16px}
 .timelineCols.has-state:not(.has-plot),.timelineRow.has-state:not(.has-plot){grid-template-columns:40px 136px minmax(0,1fr) 48px 16px}
 .timelineCols.has-plot.has-state,.timelineRow.has-plot.has-state{grid-template-columns:40px 136px minmax(0,1fr) 118px 48px 16px}
@@ -328,7 +328,7 @@ a:hover{text-decoration-color:var(--accent)}
 .timelineCols.has-plot.has-state .c-chev{grid-column:6}
 .timelineItem{border-bottom:1px solid var(--line)}
 .timelineItem:last-child{border-bottom:none}
-.timelineRow{width:100%;height:auto;padding:14px 2px;margin:0;border:none;border-radius:0;background:none;color:var(--text);text-align:left;white-space:normal;cursor:pointer;transition:background .12s}
+.timelineRow{width:100%;height:auto;padding:10px 2px;margin:0;border:none;border-radius:0;background:none;color:var(--text);text-align:left;white-space:normal;cursor:pointer;transition:background .12s}
 .timelineRow:hover{background:var(--hover)}
 .timelineRow:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .timelineRow .tlOrder{grid-column:1;color:var(--muted);font-size:calc(13.5px*var(--fs,1));font-variant-numeric:tabular-nums;line-height:1.55}
