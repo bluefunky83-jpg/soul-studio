@@ -964,7 +964,6 @@ function markSelected(id){
  if(!id)return;
  const n=findTreeNode(id);
  if(n){
-  revealNode(n);
   /* v0.8: 폴더를 열면 그 폴더 자신의 하위 목록(.kids)도 펼쳐 직계 항목이 바로 보이게 한다 */
   if(n.type==="folder"&&n._kidsEl){n._kidsEl.style.display="";if(n._arrowEl&&n._arrowEl.textContent)n._arrowEl.textContent="▾"}
  }
