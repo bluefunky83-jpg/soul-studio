@@ -696,7 +696,7 @@ function renderTree(node,container,depth){
  };
  container.appendChild(wrap);
 }
-async function loadTree(force,keepCurrent){
+async function loadTree(force,keepCurrent){loadMasterTemplates();
  $("#modeLabel").textContent=demoMode?"데모 모드":"연결 모드";
  $("#tree").innerHTML='<div class="muted" style="padding:8px">불러오는 중…</div>';
  try{
@@ -1144,6 +1144,16 @@ const SHEET_TEMPLATE_OVERRIDES={
    컬럼 매핑: 순서·날짜·씬 제목·플롯·상태가 있으면 그대로, 실제 시트처럼 [내용, 년도, 분류] 구조면
    '01 · 1806년 후보'를 순서(01)+날짜(1806년 후보)로 나누고 내용의 첫 문장을 굵은 제목, 분류를 플롯으로,
    펼친 상세 박스에는 내용 전체를 보여 준다. 상태 열은 실제 컬럼이 있을 때만 표시. */
+
+/* 템플릿 마스터: 드라이브 시트 '템플릿 마스터'에서 템플릿 정의를 읽는다. 행 추가만으로 새 템플릿 적용. */
+const MASTER_TEMPLATE_ID="1bh0SteFJXHma1Eu_hfs2GnX2ktWqoAjcLrwD4H0Ebgw";
+let MASTER_TEMPLATES=[];
+async function loadMasterTemplates(){
+ try{const d=await api("sheet",{id:MASTER_TEMPLATE_ID});const rows=((d.sheets||[])[0]||{}).rows||[];
+  MASTER_TEMPLATES=rows.slice(1).filter(r=>r&&r[0]).map(r=>({name:String(r[0]).trim(),cond:String(r[1]||"").split(",").map(x=>x.trim()).filter(Boolean),order:String(r[2]||"").split(",").map(x=>x.trim()).filter(Boolean),date:String(r[3]||"").split(",").map(x=>x.trim()).filter(Boolean),title:String(r[4]||"").split(",").map(x=>x.trim()).filter(Boolean),detail:String(r[5]||"").split(",").map(x=>x.trim()).filter(Boolean),buttons:String(r[6]||"").split(",").map(x=>x.trim()).filter(Boolean)}));
+ }catch(e){}
+}
+function masterTemplateFor(header){return MASTER_TEMPLATES.find(t=>t.cond.length&&t.cond.every(c=>header.includes(c)))||null}
 const TL_MODELS={};
 const TL_STATES={};
 function tlStateOf(uid){if(!TL_STATES[uid])TL_STATES[uid]={asc:true,filter:"",open:new Set()};return TL_STATES[uid]}
@@ -1153,6 +1163,7 @@ function isTimelineSheet(title,rows){
  const has=n=>header.includes(n);
  if(/타임라인/.test(t))return true;
  if(has("차수")&&has("보고내용"))return true;
+ if(masterTemplateFor(header))return true;
  return (has("순서")||has("번호"))&&(has("날짜")||has("년도")||has("시기"))&&["씬 제목","제목","사건","내용"].some(has);
 }
 function tlFindCol(header,names){for(const n of names){const i=header.indexOf(n);if(i>=0)return i}return -1}
@@ -1178,16 +1189,17 @@ function tlFirstSentence(text){
 }
 function parseTimeline(rows){
  const header=((rows&&rows[0])||[]).map(c=>String(c??"").trim());
- const iOrder=tlFindCol(header,["순서","번호","차수","No","NO","no"]);
- const iDate=tlFindCol(header,["날짜","년도","시기"]);
+ const mt=masterTemplateFor(header);
+ const iOrder=tlFindCol(header,(mt&&mt.order.length?mt.order:["순서","번호","차수","No","NO","no"]));
+ const iDate=tlFindCol(header,(mt&&mt.date.length?mt.date:["날짜","년도","시기"]));
  const iScene=tlFindCol(header,["씬 제목","제목","사건","씬","장면"]);
- const iContent=tlFindCol(header,["상세내용","상세 내용","상세","설명","보고내용"]);const iTitleContent=header.indexOf("내용");
+ const iContent=tlFindCol(header,(mt&&mt.detail.length?mt.detail:["상세내용","상세 내용","상세","설명","보고내용"]));const iTitleContent=header.indexOf("내용");
  const iPlot=tlFindCol(header,["플롯","분류","플롯 구분"]);
  const iState=tlFindCol(header,["상태","작업상태"]);
  const derivedTitle=iScene<0;
  const detailCols=[];
  if(iContent>=0&&iContent!==iScene)detailCols.push(iContent);
- header.forEach((h,i)=>{if(/url$/i.test(h)&&!detailCols.includes(i))detailCols.push(i)});
+ header.forEach((h,i)=>{if((/url$/i.test(h)||(mt&&mt.buttons.includes(h)))&&!detailCols.includes(i))detailCols.push(i)});
  ["상세내용","상세 내용","상세","설명","비고","메모"].forEach(n=>{const i=header.indexOf(n);if(i>=0&&i!==iScene&&i!==iContent&&!detailCols.includes(i))detailCols.push(i)});
  const items=[];const plots=[];const plotCount={};
  (rows||[]).slice(1).forEach((r,idx)=>{
