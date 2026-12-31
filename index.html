@@ -353,6 +353,13 @@ a:hover{text-decoration-color:var(--accent)}
 .timelineDetail dd{margin:0;white-space:pre-wrap;line-height:1.75;min-width:0}
 .timelineDetail dd.muted,.timelineDetail p.muted{color:var(--muted)}
 .timelineEmpty{padding:18px 2px;color:var(--muted);font-size:calc(13.5px*var(--fs,1))}
+.sceneBtn{display:inline-flex;align-items:center;height:26px;padding:0 9px;margin:2px 6px 2px 0;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--text);font-size:calc(12.5px*var(--fs,1));white-space:nowrap;cursor:pointer}
+.sceneBtn:hover{background:var(--hover)}
+.sceneModal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.sceneModalCard{background:var(--card);color:var(--text);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:14px 14px 0 0;padding:18px 20px 24px}
+.sceneModalHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.sceneModalHead strong{font-size:calc(16px*var(--fs,1))}
+.sceneModalClose{border:none;background:none;color:var(--muted);font-size:20px;cursor:pointer;padding:2px 6px}
 
 /* ===== 설정 모달 ===== */
 #cfgModal{display:none;position:fixed;inset:0;z-index:40;background:rgba(8,9,11,.55);align-items:center;justify-content:center;padding:16px}
@@ -1175,7 +1182,7 @@ function parseTimeline(rows){
  const iState=tlFindCol(header,["상태","작업상태"]);
  const derivedTitle=iScene<0;
  const detailCols=[];
- if(iContent>=0&&iScene>=0&&iContent!==iScene)detailCols.push(iContent);
+ if(iContent>=0&&iContent!==iScene)detailCols.push(iContent);
  ["상세내용","상세 내용","상세","설명","비고","메모"].forEach(n=>{const i=header.indexOf(n);if(i>=0&&i!==iScene&&i!==iContent&&!detailCols.includes(i))detailCols.push(i)});
  const items=[];const plots=[];const plotCount={};
  (rows||[]).slice(1).forEach((r,idx)=>{
@@ -1196,13 +1203,20 @@ function parseTimeline(rows){
   tags.forEach(tg=>{if(!(tg in plotCount)){plotCount[tg]=0;plots.push(tg)}plotCount[tg]++});
   const parts=[];
   
-  detailCols.forEach(di=>{const v=String(cells[di]??"").trim();if(!v)return;const m=v.match(/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]+)/);if(m)parts.push({label:header[di]||"상세",html:'<span data-doc-embed="'+m[1]+'">불러오는 중…</span>'});else parts.push({label:header[di]||"상세",html:mdInline(v)})});
+  detailCols.forEach(di=>{const v=String(cells[di]??"").trim();if(!v)return;
+   const links=[...v.matchAll(/\[([^\]]+)\]\((https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]+)[^)]*)\)/g)];
+   if(links.length){const rest=v.replace(/\[[^\]]+\]\(https:\/\/docs\.google\.com\/document\/d\/[A-Za-z0-9_-]+[^)]*\)/g,"").trim();
+    const btns=links.map(m=>'<button type="button" class="sceneBtn" data-scene-doc="'+m[3]+'" data-scene-label="'+esc(m[1])+'">'+esc(m[1])+'</button>').join("");
+    parts.push({label:header[di]||"상세",html:(rest?mdInline(rest)+" ":"")+btns});return}
+   const m=v.match(/^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]+)\S*$/);
+   if(m)parts.push({label:header[di]||"상세",html:'<span data-doc-embed="'+m[1]+'">불러오는 중…</span>'});
+   else parts.push({label:header[di]||"상세",html:mdInline(v)})});
   const _parts=parts.filter(pt=>pt.label!=="내용"&&pt.label!=="상세 내용"||pt.label==="상세 내용");
   const _show=_parts.filter(pt=>pt.label!=="내용");
   let detailHtml;
   if(!_show.length)detailHtml='<p class="muted">상세 내용이 없습니다.</p>';
   else detailHtml=_show.map(pt=>'<p>'+pt.html+'</p>').join("");
-  items.push({idx,order,orderNum:isNaN(num)?1e9:num,date,title,plot,tags,state,detailHtml,hasDetail:parts.length>0});
+  items.push({idx,order,orderNum:isNaN(num)?1e9:num,date,title,plot,tags,state,detailHtml,hasDetail:_show.length>0});
  });
  return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯"};
 }
@@ -1281,7 +1295,7 @@ function bindTimeline(card,uid){
  }
  card.querySelector("[data-tl-expand-all]").onclick=()=>{
   list.querySelectorAll("[data-tl-item]").forEach(it=>{
-   const i=+it.dataset.tlItem;st.open.add(i);
+   const i=+it.dataset.tlItem;const item=model.items.find(x=>x.idx===i);if(!item||!item.hasDetail)return;st.open.add(i);
    it.querySelector("[data-tl-row]").setAttribute("aria-expanded","true");
    const d=it.querySelector("[data-tl-detail]");d.hidden=false;loadDocEmbeds(d);
   });
@@ -1295,12 +1309,24 @@ function bindTimeline(card,uid){
  };
  list.onclick=e=>{
   const btn=e.target.closest("[data-tl-row]");if(!btn)return;
-  const idx=+btn.dataset.tlRow;const detail=list.querySelector('[data-tl-detail="'+idx+'"]');
+  const idx=+btn.dataset.tlRow;const item=model.items.find(x=>x.idx===idx);if(!item||!item.hasDetail)return;const detail=list.querySelector('[data-tl-detail="'+idx+'"]');
   if(st.open.has(idx)){st.open.delete(idx);btn.setAttribute("aria-expanded","false");detail.hidden=true}
   else{st.open.add(idx);btn.setAttribute("aria-expanded","true");detail.hidden=false;loadDocEmbeds(detail)}
  };
 }
-document.addEventListener("click",e=>{
+document.addEventListener("click",async e=>{
+ const sb=e.target.closest("[data-scene-doc]");
+ if(sb){e.preventDefault();e.stopPropagation();
+  document.querySelectorAll(".sceneModal").forEach(m=>m.remove());
+  const modal=document.createElement("div");modal.className="sceneModal";
+  modal.innerHTML='<div class="sceneModalCard"><div class="sceneModalHead"><strong>'+esc(sb.dataset.sceneLabel||"씬")+'</strong><button type="button" class="sceneModalClose" aria-label="닫기">×</button></div><div class="sceneModalBody"><p class="muted">불러오는 중…</p></div></div>';
+  document.body.appendChild(modal);
+  modal.onclick=ev=>{if(ev.target===modal||ev.target.closest(".sceneModalClose"))modal.remove()};
+  try{let d=cacheGet("doc_"+sb.dataset.sceneDoc);if(!d){d=await api("doc",{id:sb.dataset.sceneDoc});cacheSet("doc_"+sb.dataset.sceneDoc,d)}
+   modal.querySelector(".sceneModalBody").innerHTML=d.markdown?renderMarkdown(d.markdown.replace(/^#\s+.*$/m,"")):'<p class="muted">내용이 없습니다.</p>';
+  }catch(err){modal.querySelector(".sceneModalBody").innerHTML='<p class="muted">문서를 불러오지 못했어.</p>'}
+  return;
+ }
  document.querySelectorAll(".timelineMenu:not([hidden])").forEach(m=>{
   if(e.target.closest(".timelineFilterWrap")===m.parentElement)return;
   m.hidden=true;const fb=m.parentElement.querySelector("[data-tl-filter]");if(fb)fb.setAttribute("aria-expanded","false");
