@@ -1481,6 +1481,8 @@ function findDemoNode(id,node){
  return null;
 }
 function showFolder(d,node){
+ const _vis=((node&&node.children)||[]).filter(c=>!isHiddenNode(c)&&!isGuideDoc(c));
+ if(_vis.length===1&&_vis[0].type==="sheet"&&!collectPref(node.id)){openNode(_vis[0],false,false,{noHistory:true});return}
  setOrig(d.url);
  const title=cleanName((node&&node.name)||d.title||"");
  setPageTitle(title);
@@ -1488,7 +1490,7 @@ function showFolder(d,node){
  let html=metaRowHtml(node,true,false)+docMetaHtml(node)+'<h1>'+esc(title)+'</h1>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
- let visible=kids.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).filter(c=>{if(isGuideDoc(c))return false;if(c.type!=="folder"&&String(c.name||"").includes("[표지]"))return false;if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!kids.some(f=>f.type==="folder"&&cleanName(f.name)===base)});
+ let visible=kids.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).filter(c=>{if(isHiddenNode(c))return false;if(isGuideDoc(c))return false;if(c.type!=="folder"&&String(c.name||"").includes("[표지]"))return false;if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!kids.some(f=>f.type==="folder"&&cleanName(f.name)===base)});
  if(folderSort==="recent")visible=sortByRecent(visible);
  if(!visible.length)html+='<p class="muted">하위 문서가 없습니다.</p>';
  else if(grid){
@@ -1628,7 +1630,7 @@ function setCollectPref(id,v){try{const o=JSON.parse(localStorage.getItem("colle
 function showCollect(d,node){
  /* v1.1 같은 이름 시트가 있는 폴더의 하위 문서(쪼개진 타임라인 문서 등)는 모아보기에서도 숨김 */
  const allItems=d.items||[];
- const items=allItems.filter(it=>!allItems.some(s=>s.type==="sheet"&&(it.path||"").startsWith((s.path||"")+"/")));
+ const items=allItems.filter(it=>!(it.path||"").split("/").some(seg=>/^\[.*\]$/.test(seg.trim()))&&!allItems.some(s=>s.type==="sheet"&&(it.path||"").startsWith((s.path||"")+"/")));
  const ttl=cleanName(node.name||d.title||"");
  setPageTitle(ttl);
  let html=metaRowHtml(node,true,true)+docMetaHtml(node)+'<h1>'+esc(ttl)+'</h1>';
