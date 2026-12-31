@@ -1814,7 +1814,7 @@ document.addEventListener("click",e=>{
  if(e.target.closest("#searchWrap")||e.target.closest("#searchToggleBtn"))return;
  if(($("#searchPanel")&&!$("#searchPanel").hidden)||$("#top").classList.contains("search-open"))closeSearch(true);
 });
-applyTheme();applyFont();loadTree();
+applyTheme();applyFont();loadTree(true);
 </script>
 </body>
 </html>
