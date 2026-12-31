@@ -516,6 +516,7 @@ function cleanName(raw){
  s=s.trim();
  return s||orig;
 }
+function isHiddenNode(n){return !!n&&String(n.name||"").includes("[수정용프롬프트]")}
 function isGuideDoc(n){return !!n&&n.type!=="folder"&&/^##안내_/.test(String(n.name||"").trim())}
 function guideTargetName(n){return cleanName(String((n&&n.name)||"").trim().replace(/^##안내_/,""))}
 function guideFor(node){
@@ -683,7 +684,7 @@ function renderTree(node,container,depth){
  const nm=document.createElement("span");nm.className="nm";nm.textContent=cleanName(node.name);item.appendChild(nm);
  wrap.appendChild(item);
  let kids=null;
- if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.filter(c=>{if(isGuideDoc(c))return false;if(c.type!=="folder"&&String(c.name||"").includes("[표지]"))return false;if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!node.children.some(f=>f.type==="folder"&&cleanName(f.name)===base)}).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
+ if(hasKids){kids=document.createElement("div");kids.className="kids";if(depth>0)kids.style.display="none";node.children.filter(c=>{if(isHiddenNode(c))return false;if(isGuideDoc(c))return false;if(c.type!=="folder"&&String(c.name||"").includes("[표지]"))return false;if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!node.children.some(f=>f.type==="folder"&&cleanName(f.name)===base)}).sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).forEach(c=>renderTree(c,kids,depth+1));wrap.appendChild(kids)}
  node._arrowEl=arrow;node._kidsEl=kids||null;
  arrow.onclick=e=>{
   e.stopPropagation();
@@ -721,7 +722,7 @@ async function loadTree(force,keepCurrent){
 }
 /* ===== v0.8 사이드바: 전체 / 최근 24시간 탭 ===== */
 const RECENT_WINDOW_MS=24*60*60*1000;
-const RECENT_EXCLUDE="수정프롬프트";
+const RECENT_EXCLUDE=/수정용?프롬프트/;
 let sideTab="all";
 function tsOf(v){if(!v)return null;const t=Date.parse(v);return isNaN(t)?null:t}
 function nodeTimes(n){
@@ -752,8 +753,8 @@ function collectRecent(tree){
   const nm=String(n.name||"");
   const isFolder=n.type==="folder";
   let ex=excluded;
-  if(isFolder){ex=ex||nm.includes(RECENT_EXCLUDE)||String(n.path||"").includes(RECENT_EXCLUDE)}
-  else{ex=ex||parentPathOfRaw(n).includes(RECENT_EXCLUDE)}
+  if(isFolder){ex=ex||RECENT_EXCLUDE.test(nm)||RECENT_EXCLUDE.test(String(n.path||""))}
+  else{ex=ex||RECENT_EXCLUDE.test(parentPathOfRaw(n))}
   if(ex)return;
   if(!isFolder){
    if(isGuideDoc(n))return;
@@ -1151,6 +1152,7 @@ function isTimelineSheet(title,rows){
  const header=((rows&&rows[0])||[]).map(c=>String(c??"").trim());
  const has=n=>header.includes(n);
  if(/타임라인/.test(t))return true;
+ if(has("차수")&&has("보고내용"))return true;
  return (has("순서")||has("번호"))&&(has("날짜")||has("년도")||has("시기"))&&["씬 제목","제목","사건","내용"].some(has);
 }
 function tlFindCol(header,names){for(const n of names){const i=header.indexOf(n);if(i>=0)return i}return -1}
@@ -1176,15 +1178,16 @@ function tlFirstSentence(text){
 }
 function parseTimeline(rows){
  const header=((rows&&rows[0])||[]).map(c=>String(c??"").trim());
- const iOrder=tlFindCol(header,["순서","번호","No","NO","no"]);
+ const iOrder=tlFindCol(header,["순서","번호","차수","No","NO","no"]);
  const iDate=tlFindCol(header,["날짜","년도","시기"]);
  const iScene=tlFindCol(header,["씬 제목","제목","사건","씬","장면"]);
- const iContent=tlFindCol(header,["상세내용","상세 내용","상세","설명"]);const iTitleContent=header.indexOf("내용");
+ const iContent=tlFindCol(header,["상세내용","상세 내용","상세","설명","보고내용"]);const iTitleContent=header.indexOf("내용");
  const iPlot=tlFindCol(header,["플롯","분류","플롯 구분"]);
  const iState=tlFindCol(header,["상태","작업상태"]);
  const derivedTitle=iScene<0;
  const detailCols=[];
  if(iContent>=0&&iContent!==iScene)detailCols.push(iContent);
+ header.forEach((h,i)=>{if(/url$/i.test(h)&&!detailCols.includes(i))detailCols.push(i)});
  ["상세내용","상세 내용","상세","설명","비고","메모"].forEach(n=>{const i=header.indexOf(n);if(i>=0&&i!==iScene&&i!==iContent&&!detailCols.includes(i))detailCols.push(i)});
  const items=[];const plots=[];const plotCount={};
  (rows||[]).slice(1).forEach((r,idx)=>{
@@ -1194,11 +1197,13 @@ function parseTimeline(rows){
   let order=rawOrder,date=rawDate;
   if(!order){const sp=tlSplitOrder(rawDate);order=sp.order;date=sp.date}
   if(/^\d+$/.test(order))order=order.padStart(2,"0");
+  const orderNumMatch=order.match(/\d+/);
   if(!order)order=String(idx+1).padStart(2,"0");
-  const num=parseInt(order,10);
+  const num=orderNumMatch?parseInt(orderNumMatch[0],10):NaN;
   const content=iTitleContent>=0?String(cells[iTitleContent]??"").trim():(iContent>=0?String(cells[iContent]??"").trim():"");
   const sceneText=iScene>=0?String(cells[iScene]??"").trim():"";
-  const title=derivedTitle?tlFirstSentence(content):sceneText;
+  let title=derivedTitle?tlFirstSentence(content):sceneText;
+  if(header.includes("보고내용")&&content){const lines=content.split(/\n+/).map(x=>x.trim()).filter(Boolean);title=lines.length>1?lines[1]:lines[0]||title;if(title.length>60)title=title.slice(0,57)+"…"}
   const plot=iPlot>=0?String(cells[iPlot]??"").trim():"";
   const state=iState>=0?String(cells[iState]??"").trim():"";
   const tags=plot?plot.split(/[,、/·•|]/).map(x=>x.trim()).filter(Boolean):[];
@@ -1212,7 +1217,7 @@ function parseTimeline(rows){
     parts.push({label:header[di]||"상세",html:(rest?mdInline(rest)+" ":"")+btns});return}
    const m=v.match(/^https:\/\/docs\.google\.com\/document\/d\/([A-Za-z0-9_-]+)\S*$/);
    if(m)parts.push({label:header[di]||"상세",html:'<span data-doc-embed="'+m[1]+'">불러오는 중…</span>'});
-   else parts.push({label:header[di]||"상세",html:mdInline(v)})});
+   else parts.push({label:header[di]||"상세",html:mdInline(v).replace(/\n/g,"<br>")})});
   const _parts=parts.filter(pt=>pt.label!=="내용"&&pt.label!=="상세 내용"||pt.label==="상세 내용");
   const _show=_parts.filter(pt=>pt.label!=="내용");
   let detailHtml;
@@ -1220,7 +1225,7 @@ function parseTimeline(rows){
   else detailHtml=_show.map(pt=>'<p>'+pt.html+'</p>').join("");
   items.push({idx,order,orderNum:isNaN(num)?1e9:num,date,title,plot,tags,state,detailHtml,hasDetail:_show.length>0});
  });
- return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯"};
+ return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯",orderLabel:header[iOrder]||"순서",dateLabel:iDate>=0?header[iDate]:"",nameLabel:header.includes("보고내용")?"보고내용":"사건"};
 }
 async function loadDocEmbeds(root){for(const el of root.querySelectorAll("[data-doc-embed]")){if(el.dataset.loaded)continue;el.dataset.loaded="1";try{let d=cacheGet("doc_"+el.dataset.docEmbed);if(!d){d=await api("doc",{id:el.dataset.docEmbed});cacheSet("doc_"+el.dataset.docEmbed,d)}el.innerHTML=d.markdown?renderMarkdown(d.markdown.replace(/^#\s+.*$/m,"")):""}catch(e){el.textContent="문서를 불러오지 못했어."}}}
 function timelineMenuHtml(model,st){
@@ -1234,7 +1239,7 @@ function timelineListHtml(model,st){
  items.sort((a,b)=>st.asc?((a.orderNum-b.orderNum)||(a.idx-b.idx)):((b.orderNum-a.orderNum)||(b.idx-a.idx)));
  const cls='timelineCols'+(model.hasPlot?' has-plot':'')+(model.hasState?' has-state':'');
  const rcls='timelineRow'+(model.hasPlot?' has-plot':'')+(model.hasState?' has-state':'');
- let h='<div class="'+cls+'"><span class="c-order">순서</span><span class="c-date">날짜</span><span class="c-name">사건</span>'
+ let h='<div class="'+cls+'"><span class="c-order">'+esc(model.orderLabel||"순서")+'</span><span class="c-date">'+esc(model.dateLabel||"")+'</span><span class="c-name">'+esc(model.nameLabel||"사건")+'</span>'
   +(model.hasPlot?'<span class="c-plot">'+esc(model.plotLabel)+'</span>':'')
   +(model.hasState?'<span class="c-state">상태</span>':'')
   +'<span class="c-chev" aria-hidden="true"></span></div>';
@@ -1488,7 +1493,7 @@ function showFolder(d,node){
  let html=metaRowHtml(node,true,false)+docMetaHtml(node)+'<h1>'+esc(title)+'</h1>';
  html+='<div id="folderBody"></div>';if(d.body){const md=d.body.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();if(md)html+=renderMarkdown(md)}
  const kids=(node&&node.children)||[];
- let visible=kids.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).filter(c=>{if(isGuideDoc(c))return false;if(c.type!=="folder"&&String(c.name||"").includes("[표지]"))return false;if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!kids.some(f=>f.type==="folder"&&cleanName(f.name)===base)});
+ let visible=kids.slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ko",{numeric:true})).filter(c=>{if(isHiddenNode(c))return false;if(isGuideDoc(c))return false;if(c.type!=="folder"&&String(c.name||"").includes("[표지]"))return false;if(c.type==="folder")return true;const base=cleanName(c.name);return base!==cleanName(node.name)&&!kids.some(f=>f.type==="folder"&&cleanName(f.name)===base)});
  if(folderSort==="recent")visible=sortByRecent(visible);
  if(!visible.length)html+='<p class="muted">하위 문서가 없습니다.</p>';
  else if(grid){
