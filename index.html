@@ -1073,7 +1073,7 @@ function renderMarkdown(md){
  while(i<lines.length){
   const line=lines[i];
   if(/^\s*$/.test(line)){i++;continue}
-  const wb=line.trim().match(/^\[(작성|수정|작업)\s+([^\]]+)\]$/);if(wb){html+='<div class="workerBadge"><b>'+esc(wb[1])+'</b> '+esc(wb[2])+"</div>";i++;continue}
+  const wb=[...line.trim().matchAll(/\[(작성|수정|작업)\s+([^\]]+)\]/g)];if(wb.length&&line.trim().replace(/\[(작성|수정|작업)\s+[^\]]+\]/g,"").trim()===""){html+=wb.map(m=>'<div class="workerBadge"><b>'+esc(m[1])+'</b> '+esc(m[2])+"</div>").join("");i++;continue}
   if(/^---+$/.test(line.trim())){html+="<hr>";i++;continue}
   const h=line.match(/^(#{1,3})\s+(.*)$/);
   if(h){const lv=h[1].length;html+="<h"+lv+">"+mdInline(h[2])+"</h"+lv+">";i++;continue}
