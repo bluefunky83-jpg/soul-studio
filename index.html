@@ -1234,7 +1234,7 @@ function parseTimeline(rows){
   const _show=_parts.filter(pt=>pt.label!=="내용");
   let detailHtml;
   if(!_show.length)detailHtml='<p class="muted">상세 내용이 없습니다.</p>';
-  else detailHtml=_show.map(pt=>'<p>'+pt.html+'</p>').join("");
+  else{const btnParts=_show.filter(pt=>pt.html.includes('sceneBtn'));const rest=_show.filter(pt=>!pt.html.includes('sceneBtn'));detailHtml=rest.map(pt=>'<p>'+pt.html+'</p>').join("")+(btnParts.length?'<p class="sceneBtnRow">'+btnParts.map(pt=>pt.html).join("")+'</p>':"")}
   items.push({idx,order,orderNum:isNaN(num)?1e9:num,date,title,plot,tags,state,detailHtml,hasDetail:_show.length>0});
  });
  return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯",orderLabel:header[iOrder]||"순서",dateLabel:iDate>=0?header[iDate]:"",nameLabel:header.includes("보고내용")?"보고내용":"사건"};
