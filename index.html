@@ -1663,6 +1663,7 @@ function showCollect(d,node){
  bindCollectToggle(node,true);
  $("#doc").scrollTop=0;
 }
+function expandToNode(node){let cur=node&&node.id?findTreeNode(node.id):node;const chain=[];while(cur){chain.unshift(cur);cur=cur._parent}chain.forEach(n=>{if(n._kidsEl){n._kidsEl.style.display="";if(n._arrowEl)n._arrowEl.textContent="▾"}});markSelected(node&&node.id);const sel=document.querySelector(".item.sel");if(sel)sel.scrollIntoView({block:"nearest"})}
 async function openNode(node,keepScroll,force,opts){
  opts=opts||{};
  /* v1.1 같은 이름의 형제 시트가 있으면 폴더 대신 시트를 연다 */
@@ -1674,7 +1675,7 @@ async function openNode(node,keepScroll,force,opts){
   const v=node.type==="folder"?(opts.view||(collectPref(node.id)?"collect":"folder")):(opts.view||node.type);
   pushNav(snapNode(node,v));
  }
- currentNode=node;
+ currentNode=node;expandToNode(node);
  if(!keepScroll)$("#inner").innerHTML='<p class="muted">불러오는 중…</p>';
  try{
   if(demoMode){
