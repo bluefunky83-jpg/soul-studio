@@ -1042,6 +1042,7 @@ function internalIdFromHref(href){
 }
 function mdInline(s){
  const _parts=String(s).split(/\n/);if(_parts.length>1)return "<strong>"+mdInline(_parts[0])+"</strong><br>"+_parts.slice(1).map(x=>mdInline(x)).join("<br>");
+ if(s.startsWith("<b>"))return s;
  s=esc(s);
  s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
  s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
@@ -1065,6 +1066,8 @@ function splitTableRow(r){
  cells.push(cur.trim());return cells;
 }
 function tableHtml(rows){
+ const _h=(rows[0]||[]).map(c=>String(c).trim());const _si=_h.indexOf("상황"),_di=_h.indexOf("대사");
+ if(_si>=0&&_di>=0){rows=rows.map((r,ri)=>{const x=r.filter((_,i)=>i!==_di);if(ri>0)x[_si]="<b>"+esc(String(r[_si]??""))+"</b>"+(String(r[_di]??"").trim()?"<br>"+esc(String(r[_di])).replace(/\n/g,"<br>"):"");x._ri=r._ri;return x});rows[0][_si]="내용"}
  let t='<div class="tableWrap sheetTable"><table>';
  rows.forEach((r,ri)=>{
   if(ri>0&&!r.some(c=>String(c??"").trim()))return;
