@@ -1068,7 +1068,7 @@ function tableHtml(rows){
  rows.forEach((r,ri)=>{
   if(ri>0&&!r.some(c=>String(c??"").trim()))return;
   const tag=ri===0?"th":"td";
-  t+="<tr>"+r.map(c=>"<"+tag+">"+mdInline(String(c??""))+"</"+tag+">").join("")+"</tr>";
+  t+="<tr data-row=\""+(r._ri!=null?r._ri:ri)+"\">"+r.map(c=>"<"+tag+">"+mdInline(String(c??""))+"</"+tag+">").join("")+"</tr>";
  });
  return t+"</table></div>";
 }
@@ -1373,7 +1373,7 @@ function accordionTableHtml(rows,title){
  cfg.summary.forEach(i=>{t+='<th'+(i===cfg.titleIdx?' class="colTitle"':'')+'>'+esc(header[i]||"")+'</th>'});
  t+='</tr>';
  rows.slice(1).forEach((r,ri)=>{
-  t+='<tr class="accordionRow">';
+  t+='<tr class="accordionRow" data-row="'+(r._ri!=null?r._ri:ri+1)+'">';
   const _dIdx=cfg.detail.length?cfg.detail:header.map((_,i)=>i).filter(i=>i!==cfg.titleIdx);
   const _has=_dIdx.some(i=>String(r[i]??"").trim());
   cfg.summary.forEach(i=>{
@@ -1397,7 +1397,7 @@ function sheetBodyHtml(rows,groupMode,template,title){
  const render=(rs)=>template==="accordion"?accordionTableHtml(rs,title):tableHtml(rs);
  if(!groupMode||gi<0)return render(rows);
  const groups=new Map();
- rows.slice(1).forEach(r=>{
+ rows.slice(1).forEach((r,idx)=>{r=r.slice();r._ri=idx+1;
   const key=String(r[gi]??"").trim()||"(없음)";
   if(!groups.has(key))groups.set(key,[]);
   groups.get(key).push(r);
@@ -1452,7 +1452,7 @@ function bindSheet(d,uid){
   const hasGroup=header.some(h=>GROUP_COLS.includes(h));
   if(viewBar)viewBar.style.display=hasGroup?"":"none";
   body.innerHTML=sheetBodyHtml(rows,view==="group",template,cleanName(d.title||""));
-  body.querySelectorAll("td").forEach(td=>{const v=td.textContent.trim();if(v!=="TRUE"&&v!=="FALSE")return;const tr=td.closest("tr");const ri=[...tr.parentElement.children].filter(x=>x.classList.contains("accordionRow")||!x.classList.contains("accordionDetail")).indexOf(tr);const ci=[...tr.children].indexOf(td);const cb=document.createElement("input");cb.type="checkbox";cb.checked=v==="TRUE";td.textContent="";td.appendChild(cb);cb.onchange=async()=>{cb.disabled=true;try{await api("setCell",{id:currentNode.id,sheet:(sheets[tab]&&sheets[tab].name)||"",row:String(ri+1),col:String(ci+1),value:cb.checked?"TRUE":"FALSE"});if(rows[ri])rows[ri][ci]=cb.checked?"TRUE":"FALSE"}catch(e){cb.checked=!cb.checked;alert("시트 반영 실패: "+e.message)}cb.disabled=false}});
+  body.querySelectorAll("td").forEach(td=>{const v=td.textContent.trim();if(v!=="TRUE"&&v!=="FALSE")return;const tr=td.closest("tr");const ri=tr.dataset.row!=null?+tr.dataset.row:[...tr.parentElement.children].indexOf(tr);const ci=[...tr.children].indexOf(td);const cb=document.createElement("input");cb.type="checkbox";cb.checked=v==="TRUE";td.textContent="";td.appendChild(cb);cb.onchange=async()=>{cb.disabled=true;try{await api("setCell",{id:currentNode.id,sheet:(sheets[tab]&&sheets[tab].name)||"",row:String(ri+1),col:String(ci+1),value:cb.checked?"TRUE":"FALSE"});if(rows[ri])rows[ri][ci]=cb.checked?"TRUE":"FALSE"}catch(e){cb.checked=!cb.checked;alert("시트 반영 실패: "+e.message)}cb.disabled=false}});
   body.querySelectorAll("[data-accordion-toggle]").forEach(btn=>{
    btn.onclick=()=>{
     const detail=btn.closest("tr").nextElementSibling;
