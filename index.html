@@ -1041,6 +1041,7 @@ function internalIdFromHref(href){
  return null;
 }
 function mdInline(s){
+ const _parts=String(s).split(/\n/);if(_parts.length>1)return "<strong>"+mdInline(_parts[0])+"</strong><br>"+_parts.slice(1).map(x=>mdInline(x)).join("<br>");
  s=esc(s);
  s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
  s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
