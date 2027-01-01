@@ -1616,7 +1616,7 @@ function metaRowHtml(node,showToggle,on){
  const sb=(showToggle&&!on)?'<button type="button" id="sortBtn" data-sort="'+folderSort+'" title="'+sortLbl+'" aria-label="'+sortLbl+'" aria-pressed="'+(folderSort==="recent"?"true":"false")+'"></button>':"";
  const sw=showToggle?'<label class="switch" title="모아서 보기"><input type="checkbox" id="collectToggle" role="switch" aria-label="모아서 보기"'+(on?' checked':'')+'><span class="swTrack"></span></label>':"";
  const ctl=(vb||sw)?'<div class="metaCtl">'+sb+vb+sw+"</div>":"";
- return '<div class="metaRow"><div class="metaLeft">'+pathTrailHtml(node)+copyBtnHtml(node)+usedBtnHtml(node)+"</div>"+ctl+"</div>";
+ return '<div class="metaRow"><div class="metaLeft">'+pathTrailHtml(node)+copyBtnHtml(node)+"</div>"+ctl+"</div>";
 }
 function bindCollectToggle(node,on){
  const tg=document.querySelector("#collectToggle");if(!tg||!node)return;
