@@ -1452,7 +1452,7 @@ function bindSheet(d,uid){
    const card=body.querySelector("[data-tl-card]");if(card)bindTimeline(card,uid);
    return;
   }
-  if(templateBar)templateBar.style.display="";
+  if(templateBar)templateBar.style.display=header.includes("반영 여부")?"none":"";
   if(tabBar)tabBar.style.display="";
   const hasGroup=header.some(h=>GROUP_COLS.includes(h));
   if(viewBar)viewBar.style.display=hasGroup?"":"none";
