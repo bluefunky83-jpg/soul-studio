@@ -1235,7 +1235,7 @@ function isTimelineSheet(title,rows){
  const has=n=>header.includes(n);
  if(/타임라인/.test(t))return true;
  if(has("차수")&&has("보고내용"))return true;
- if(masterTemplateFor(header))return true;
+ const mt=masterTemplateFor(header);if(mt&&mt.name!=="체크리스트")return true;
  return (has("순서")||has("번호"))&&(has("날짜")||has("년도")||has("시기"))&&["씬 제목","제목","사건","내용"].some(has);
 }
 function tlFindCol(header,names){for(const n of names){const i=header.indexOf(n);if(i>=0)return i}return -1}
@@ -1521,15 +1521,29 @@ function bindSheet(d,uid){
   if(templateBar)templateBar.style.display=header.includes("반영 여부")?"none":"";
   if(tabBar)tabBar.style.display="";
   const hasGroup=header.some(h=>GROUP_COLS.includes(h));
-  if(viewBar)viewBar.style.display=hasGroup?"":"none";
+  if(viewBar){viewBar.style.display=hasGroup?"":"none";viewBar.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===view))}
   const _hi=header.indexOf("회차");let _rows=rows;
-  if(_hi>=0){const vals=[...new Set(rows.slice(1).map(r=>String(r[_hi]??"").trim()).filter(Boolean))];
-   body.innerHTML='<div class="tabs" data-hoi-filter>'+["전체"].concat(vals).map(v=>'<button class="chip'+((window._hoiFilter||"전체")===v?" on":"")+'" data-hoi="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div><div class="tabs" data-ban-filter>'+["반영 전체","반영됨","미반영"].map(v=>'<button class="chip'+((window._banFilter||"반영 전체")===v?" on":"")+'" data-ban="'+v+'">'+v+'</button>').join("")+'</div><div data-hoi-body></div>';
-   body.querySelectorAll("[data-hoi]").forEach(b=>b.onclick=()=>{window._hoiFilter=b.dataset.hoi;draw()});body.querySelectorAll("[data-ban]").forEach(b=>b.onclick=()=>{window._banFilter=b.dataset.ban;draw()});
-   _rows=[rows[0]].concat(rows.slice(1).map((r,i)=>{const x=r.slice();x._ri=i+1;return x}).filter(r=>(!window._hoiFilter||window._hoiFilter==="전체"||String(r[_hi]??"").trim()===window._hoiFilter)&&(!window._banFilter||window._banFilter==="반영 전체"||String(r[header.indexOf("반영 여부")]??"").trim()===(window._banFilter==="반영됨"?"TRUE":"FALSE"))));
-   body.querySelector("[data-hoi-body]").innerHTML=sheetBodyHtml(_rows,view==="group",template,cleanName(d.title||""));
+  if(_hi>=0){
+   const mk=(attr,vals,cur)=>'<div class="tabs" data-'+attr+'-filter>'+vals.map(v=>'<button class="chip'+(cur===v?" on":"")+'" data-'+attr+'="'+esc(v)+'">'+esc(v)+'</button>').join("")+'</div>';
+   const vals=[...new Set(rows.slice(1).map(r=>String(r[_hi]??"").trim()).filter(Boolean))];
+   const relI=header.indexOf("관계성"),perI=header.indexOf("대사 인물");
+   const splitVals=i=>i<0?[]:[...new Set(rows.slice(1).flatMap(r=>String(r[i]??"").split(/[,·/]/).map(x=>x.trim()).filter(Boolean)))];
+   let fh=mk("hoi",["전체"].concat(vals),window._hoiFilter||"전체")+mk("ban",["반영 전체","반영됨","미반영"],window._banFilter||"반영 전체");
+   if(relI>=0)fh+=mk("rel",["관계성 전체"].concat(splitVals(relI)),window._relFilter||"관계성 전체");
+   if(perI>=0)fh+=mk("per",["인물 전체"].concat(splitVals(perI)),window._perFilter||"인물 전체");
+   body.innerHTML=fh+'<div data-hoi-body></div>';
+   const bind=(attr,key)=>body.querySelectorAll("[data-"+attr+"]").forEach(b=>b.onclick=()=>{window[key]=b.dataset[attr];draw()});
+   bind("hoi","_hoiFilter");bind("ban","_banFilter");bind("rel","_relFilter");bind("per","_perFilter");
+   const has=(r,i,f,all)=>i<0||!f||f===all||String(r[i]??"").split(/[,·/]/).map(x=>x.trim()).includes(f);
+   _rows=[rows[0]].concat(rows.slice(1).map((r,i)=>{const x=r.slice();x._ri=i+1;return x}).filter(r=>(!window._hoiFilter||window._hoiFilter==="전체"||String(r[_hi]??"").trim()===window._hoiFilter)&&(!window._banFilter||window._banFilter==="반영 전체"||String(r[header.indexOf("반영 여부")]??"").trim()===(window._banFilter==="반영됨"?"TRUE":"FALSE"))&&has(r,relI,window._relFilter,"관계성 전체")&&has(r,perI,window._perFilter,"인물 전체")));
+   const hide=[relI,perI].filter(i=>i>=0);
+   const disp=_rows.map(r=>{const x=r.filter((_,i)=>!hide.includes(i));x._ri=r._ri;return x});
+   body.querySelector("[data-hoi-body]").innerHTML=sheetBodyHtml(disp,view==="group",template,cleanName(d.title||""));
   }else body.innerHTML=sheetBodyHtml(rows,view==="group",template,cleanName(d.title||""));
-  body.querySelectorAll("td").forEach(td=>{const v=td.textContent.trim();const _hdr2=((sheets[tab]&&sheets[tab].rows&&sheets[tab].rows[0])||[]).map(h=>String(h).trim());const _tr=td.closest("tr");let _ci=[..._tr.children].indexOf(td);const _gi2=_hdr2.indexOf("구분");if(view==="group"&&_gi2>=0&&_ci>=_gi2)_ci++;if(_hdr2[_ci]==="회차"){td.style.cursor="pointer";td.title="눌러서 수정";td.onclick=async()=>{const nv=prompt("회차",v);if(nv==null||nv.trim()===v)return;const ri=_tr.dataset.row!=null?+_tr.dataset.row:0;try{await api("setCell",{id:currentNode.id,sheet:(sheets[tab]&&sheets[tab].name)||"",row:String(ri+1),col:String(_ci+1),value:nv.trim()});td.textContent=nv.trim()}catch(e){alert("반영 실패: "+e.message)}};return}if(v!=="TRUE"&&v!=="FALSE")return;const tr=td.closest("tr");const ri=tr.dataset.row!=null?+tr.dataset.row:[...tr.parentElement.children].indexOf(tr);let ci=[...tr.children].indexOf(td);const _rows=(sheets[tab]&&sheets[tab].rows)||[];const _hdr=(_rows[0]||[]).map(h=>String(h).trim());const _gi=_hdr.indexOf("구분");if(view==="group"&&_gi>=0&&ci>=_gi)ci++;const cb=document.createElement("input");cb.type="checkbox";cb.checked=v==="TRUE";td.textContent="";td.appendChild(cb);cb.onchange=async()=>{cb.disabled=true;try{await api("setCell",{id:currentNode.id,sheet:(sheets[tab]&&sheets[tab].name)||"",row:String(ri+1),col:String(ci+1),value:cb.checked?"TRUE":"FALSE"});if(rows[ri])rows[ri][ci]=cb.checked?"TRUE":"FALSE"}catch(e){cb.checked=!cb.checked;alert("시트 반영 실패: "+e.message)}cb.disabled=false}});
+  body.querySelectorAll("td").forEach(td=>{const v=td.textContent.trim();const tr=td.closest("tr");const ri=tr.dataset.row!=null?+tr.dataset.row:0;
+   if(v==="TRUE"||v==="FALSE"){const ci=header.indexOf("반영 여부");const cb=document.createElement("input");cb.type="checkbox";cb.checked=v==="TRUE";td.textContent="";td.appendChild(cb);cb.onchange=async()=>{cb.disabled=true;try{await api("setCell",{id:currentNode.id,sheet:(sheets[tab]&&sheets[tab].name)||"",row:String(ri+1),col:String(ci+1),value:cb.checked?"TRUE":"FALSE"});if(rows[ri])rows[ri][ci]=cb.checked?"TRUE":"FALSE"}catch(e){cb.checked=!cb.checked;alert("시트 반영 실패: "+e.message)}cb.disabled=false};return}
+   const dispHdr=[...tr.parentElement.children[0].children].map(th=>th.textContent.trim());
+   if(dispHdr[[...tr.children].indexOf(td)]==="회차"){td.style.cursor="pointer";td.title="눌러서 수정";td.onclick=()=>{if(td.querySelector("input"))return;const inp=document.createElement("input");inp.value=v.replace(/화$/,"");inp.style.width="56px";td.textContent="";td.appendChild(inp);inp.focus();inp.select();let done=false;const cancel=()=>{if(done)return;done=true;td.textContent=v};inp.onkeydown=async e=>{if(e.key==="Escape")cancel();if(e.key!=="Enter")return;done=true;let nv=inp.value.trim();if(/^\d+$/.test(nv))nv+="화";if(!nv||nv===v){td.textContent=v;return}try{await api("setCell",{id:currentNode.id,sheet:(sheets[tab]&&sheets[tab].name)||"",row:String(ri+1),col:String(header.indexOf("회차")+1),value:nv});td.textContent=nv;if(rows[ri])rows[ri][header.indexOf("회차")]=nv}catch(err){td.textContent=v;alert("반영 실패: "+err.message)}};inp.onblur=()=>setTimeout(cancel,100)}}}});
   body.querySelectorAll("[data-accordion-toggle]").forEach(btn=>{
    btn.onclick=()=>{
     const detail=btn.closest("tr").nextElementSibling;
