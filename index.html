@@ -1405,7 +1405,8 @@ function sheetBodyHtml(rows,groupMode,template,title){
  let html="";
  groups.forEach((gr,key)=>{
   html+='<div class="groupHead">'+esc(key)+' <span class="cnt">'+gr.length+"</span></div>";
-  html+=render([rows[0]].concat(gr));
+  const hdr=rows[0].filter((_,i)=>i!==gi);const gr2=gr.map(r=>{const x=r.filter((_,i)=>i!==gi);x._ri=r._ri;x._ci=gi;return x});
+  html+=render([hdr].concat(gr2));
  });
  return html;
 }
@@ -1452,7 +1453,7 @@ function bindSheet(d,uid){
   const hasGroup=header.some(h=>GROUP_COLS.includes(h));
   if(viewBar)viewBar.style.display=hasGroup?"":"none";
   body.innerHTML=sheetBodyHtml(rows,view==="group",template,cleanName(d.title||""));
-  body.querySelectorAll("td").forEach(td=>{const v=td.textContent.trim();if(v!=="TRUE"&&v!=="FALSE")return;const tr=td.closest("tr");const ri=tr.dataset.row!=null?+tr.dataset.row:[...tr.parentElement.children].indexOf(tr);const ci=[...tr.children].indexOf(td);const cb=document.createElement("input");cb.type="checkbox";cb.checked=v==="TRUE";td.textContent="";td.appendChild(cb);cb.onchange=async()=>{cb.disabled=true;try{await api("setCell",{id:currentNode.id,sheet:(sheets[tab]&&sheets[tab].name)||"",row:String(ri+1),col:String(ci+1),value:cb.checked?"TRUE":"FALSE"});if(rows[ri])rows[ri][ci]=cb.checked?"TRUE":"FALSE"}catch(e){cb.checked=!cb.checked;alert("시트 반영 실패: "+e.message)}cb.disabled=false}});
+  body.querySelectorAll("td").forEach(td=>{const v=td.textContent.trim();if(v!=="TRUE"&&v!=="FALSE")return;const tr=td.closest("tr");const ri=tr.dataset.row!=null?+tr.dataset.row:[...tr.parentElement.children].indexOf(tr);let ci=[...tr.children].indexOf(td);const _rows=(sheets[tab]&&sheets[tab].rows)||[];const _hdr=(_rows[0]||[]).map(h=>String(h).trim());const _gi=_hdr.indexOf("구분");if(view==="group"&&_gi>=0&&ci>=_gi)ci++;const cb=document.createElement("input");cb.type="checkbox";cb.checked=v==="TRUE";td.textContent="";td.appendChild(cb);cb.onchange=async()=>{cb.disabled=true;try{await api("setCell",{id:currentNode.id,sheet:(sheets[tab]&&sheets[tab].name)||"",row:String(ri+1),col:String(ci+1),value:cb.checked?"TRUE":"FALSE"});if(rows[ri])rows[ri][ci]=cb.checked?"TRUE":"FALSE"}catch(e){cb.checked=!cb.checked;alert("시트 반영 실패: "+e.message)}cb.disabled=false}});
   body.querySelectorAll("[data-accordion-toggle]").forEach(btn=>{
    btn.onclick=()=>{
     const detail=btn.closest("tr").nextElementSibling;
