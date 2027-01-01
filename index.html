@@ -617,11 +617,9 @@ function guideFor(node){
 }
 async function loadGuideInto(node,slotId){
  const g=guideFor(node);if(!g||demoMode)return;
- try{let d=cacheGet("doc_"+g.id);if(!d){d=await api("doc",{id:g.id});cacheSet("doc_"+g.id,d)}
-  if(currentNode!==node||!d.markdown)return;
-  const md=d.markdown.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();
-  const slot=document.querySelector("#"+slotId);if(slot&&md)slot.innerHTML=renderMarkdown(md);
- }catch(e){}
+ const show=d=>{if(currentNode!==node||!d||!d.markdown)return;const md=d.markdown.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();const slot=document.querySelector("#"+slotId);if(slot&&md)slot.innerHTML=renderMarkdown(md)};
+ const cached=cacheGet("doc_"+g.id);if(cached)show(cached);
+ try{const d=await api("doc",{id:g.id});cacheSet("doc_"+g.id,d);show(d)}catch(e){}
 }
 function setPageTitle(name){const n=cleanName(name||"");document.title=n?n+" · AI작업방":"AI작업방"}
 function cleanDocTitle(md){return String(md||"").replace(/^(\s*#\s+)([^\n]+)/,(all,a,t)=>a+cleanName(t))}
@@ -792,7 +790,7 @@ async function loadTree(force,keepCurrent){loadMasterTemplates();
   let tree;
   if(demoMode)tree=normalizeTreeSheets(DEMO_TREE);
   else if(!force&&(tree=cacheGet("tree"))){tree=normalizeTreeSheets(tree);(async()=>{try{const t=normalizeTreeSheets((await api("tree")).tree);cacheSet("tree",t);if(demoMode)return;currentTree=t;$("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(t,null);computeLatestMods(t);renderTree(t,$("#tree"),0);renderRecent();markSelected(currentNode&&currentNode.id)}catch(e){}})()}
-  else{tree=normalizeTreeSheets((await api("tree")).tree);cacheSet("tree",tree)}
+  else{tree=normalizeTreeSheets((await api("tree",force?{fresh:1}:{})).tree);cacheSet("tree",tree)}
   currentTree=tree;
   $("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(tree,null);computeLatestMods(tree);renderTree(tree,$("#tree"),0);renderRecent();
   if(!keepCurrent){
@@ -1333,7 +1331,7 @@ function parseTimeline(rows){
  });
  return{items,plots,plotCount,hasPlot:iPlot>=0,hasState:iState>=0,plotLabel:"플롯",orderLabel:header[iOrder]||"순서",dateLabel:iDate>=0?header[iDate]:"",nameLabel:header.includes("보고내용")?"보고내용":"사건"};
 }
-async function loadDocEmbeds(root){for(const el of root.querySelectorAll("[data-doc-embed]")){if(el.dataset.loaded)continue;el.dataset.loaded="1";try{let d=cacheGet("doc_"+el.dataset.docEmbed);if(!d){d=await api("doc",{id:el.dataset.docEmbed});cacheSet("doc_"+el.dataset.docEmbed,d)}el.innerHTML=d.markdown?renderMarkdown(d.markdown.replace(/^#\s+.*$/m,"")):""}catch(e){el.textContent="문서를 불러오지 못했어."}}}
+async function loadDocEmbeds(root){for(const el of root.querySelectorAll("[data-doc-embed]")){if(el.dataset.loaded)continue;el.dataset.loaded="1";const show=d=>{el.innerHTML=d&&d.markdown?renderMarkdown(d.markdown.replace(/^#\s+.*$/m,"")):""};const cached=cacheGet("doc_"+el.dataset.docEmbed);if(cached)show(cached);try{const d=await api("doc",{id:el.dataset.docEmbed});cacheSet("doc_"+el.dataset.docEmbed,d);show(d)}catch(e){if(!cached)el.textContent="문서를 불러오지 못했어."}}}
 function timelineMenuHtml(model,st){
  let h='<button type="button" class="timelineMenuItem'+(st.filter?"":" on")+'" role="option" aria-selected="'+(st.filter?"false":"true")+'" data-tl-plot="">전체 플롯<span class="cnt">'+model.items.length+'</span></button>';
  model.plots.forEach(p=>{h+='<button type="button" class="timelineMenuItem'+(st.filter===p?" on":"")+'" role="option" aria-selected="'+(st.filter===p?"true":"false")+'" data-tl-plot="'+esc(p)+'">'+esc(p)+'<span class="cnt">'+model.plotCount[p]+'</span></button>'});
@@ -1435,9 +1433,10 @@ document.addEventListener("click",async e=>{
   modal.innerHTML='<div class="sceneModalCard"><div class="sceneModalHead"><strong>'+esc(sb.dataset.sceneLabel||"씬")+'</strong><button type="button" class="sceneModalClose" aria-label="닫기">×</button></div><div class="sceneModalBody"><p class="muted">불러오는 중…</p></div></div>';
   document.body.appendChild(modal);
   modal.onclick=ev=>{if(ev.target===modal||ev.target.closest(".sceneModalClose"))modal.remove()};
-  try{let d=cacheGet("doc_"+sb.dataset.sceneDoc);if(!d){d=await api("doc",{id:sb.dataset.sceneDoc});cacheSet("doc_"+sb.dataset.sceneDoc,d)}
-   modal.querySelector(".sceneModalBody").innerHTML=d.markdown?renderMarkdown(d.markdown.replace(/^#\s+.*$/m,"")):'<p class="muted">내용이 없습니다.</p>';
-  }catch(err){modal.querySelector(".sceneModalBody").innerHTML='<p class="muted">문서를 불러오지 못했어.</p>'}
+  const showScene=d=>{const b=modal.querySelector(".sceneModalBody");if(b)b.innerHTML=d&&d.markdown?renderMarkdown(d.markdown.replace(/^#\s+.*$/m,"")):'<p class="muted">내용이 없습니다.</p>'};
+  const cachedScene=cacheGet("doc_"+sb.dataset.sceneDoc);if(cachedScene)showScene(cachedScene);
+  try{const d=await api("doc",{id:sb.dataset.sceneDoc});cacheSet("doc_"+sb.dataset.sceneDoc,d);showScene(d);
+  }catch(err){if(!cachedScene)modal.querySelector(".sceneModalBody").innerHTML='<p class="muted">문서를 불러오지 못했어.</p>'}
   return;
  }
  document.querySelectorAll(".timelineMenu:not([hidden])").forEach(m=>{
@@ -1809,7 +1808,7 @@ async function openNode(node,keepScroll,force,opts){
    showFolder({title:node.name,path:node.path,url:"",body:""},node);
    const wantCollect=opts.view==="collect"||(!opts.view&&collectPref(node.id));
    if(wantCollect)loadCollect(node);
-   if(sib){(async()=>{try{let d=cacheGet("doc_"+sib.id);if(!d){d=await api("doc",{id:sib.id});cacheSet("doc_"+sib.id,d)}if(currentNode===node&&d.markdown){const md=d.markdown.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();const slot=document.querySelector("#folderBody");if(slot&&md)slot.innerHTML=renderMarkdown(md)}}catch(e){}})()}
+   if(sib){(async()=>{const show=d=>{if(currentNode===node&&d&&d.markdown){const md=d.markdown.replace(/^#\s+.*$/m,"").split("\n").filter(l=>!/^\s*\[.*\]\(.*\)\s*$/.test(l)).join("\n").trim();const slot=document.querySelector("#folderBody");if(slot&&md)slot.innerHTML=renderMarkdown(md)}};const cached=cacheGet("doc_"+sib.id);if(cached)show(cached);try{const d=await api("doc",{id:sib.id});cacheSet("doc_"+sib.id,d);show(d)}catch(e){}})()}
    return;
   }
   const action=node.type==="sheet"?"sheet":"doc";
@@ -1938,7 +1937,7 @@ document.addEventListener("click",e=>{
  if(e.target.closest("#searchWrap")||e.target.closest("#searchToggleBtn"))return;
  if(($("#searchPanel")&&!$("#searchPanel").hidden)||$("#top").classList.contains("search-open"))closeSearch(true);
 });
-applyTheme();applyFont();loadTree(true);
+applyTheme();applyFont();loadTree(false);
 </script>
 </body>
 </html>

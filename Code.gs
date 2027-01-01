@@ -15,7 +15,9 @@
  */
 var ROOT_NAME = '작업실_시안';
 var MAX_DEPTH = 6;
-var MAX_NODES = 500;
+var MAX_NODES = 3000;
+var TREE_CACHE_KEY = 'viewer_tree_v1';
+var TREE_CACHE_SEC = 120;
 
 function doGet(e) {
   try {
@@ -24,7 +26,7 @@ function doGet(e) {
     var root = getRoot_();
     var out;
     if (action === 'tree') {
-      out = { tree: buildTree_(root, ROOT_NAME, 0, { count: 0 }) };
+      out = { tree: getTree_(root, e.parameter.fresh === '1') };
     } else if (action === 'doc') {
       out = readDoc_(root, String(e.parameter.id || ''));
     } else if (action === 'sheet') {
@@ -161,6 +163,17 @@ function fileType_(file) {
   if (/\.md$/i.test(name)) return 'md';
   if (/\.txt$/i.test(name) || mime === MimeType.PLAIN_TEXT) return 'md';
   return null;
+}
+
+function getTree_(root, fresh) {
+  var cache = CacheService.getScriptCache();
+  if (!fresh) {
+    var hit = cache.get(TREE_CACHE_KEY);
+    if (hit) { try { return JSON.parse(hit); } catch (err) {} }
+  }
+  var tree = buildTree_(root, ROOT_NAME, 0, { count: 0 });
+  try { cache.put(TREE_CACHE_KEY, JSON.stringify(tree), TREE_CACHE_SEC); } catch (err) {}
+  return tree;
 }
 
 function buildTree_(folder, path, depth, state) {
