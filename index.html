@@ -437,6 +437,7 @@ html[data-theme=light] #themeBtn::before{-webkit-mask-image:var(--i-moon);mask-i
  .timelineDetail{padding:12px 13px 13px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.usedBtn{border:1px solid var(--border);background:transparent;color:var(--muted);border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}.usedBtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}.item.used .nm{opacity:.45;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -676,7 +677,7 @@ async function api(action,params){
 }
 function renderTree(node,container,depth){
  const wrap=document.createElement("div");wrap.className="node";
- const item=document.createElement("div");item.className="item";item.dataset.id=node.id||"";item.dataset.type=node.type||"";item.title=cleanName(node.name);
+ const item=document.createElement("div");item.className="item";item.dataset.id=node.id||"";item.dataset.type=node.type||"";item.title=cleanName(node.name);if(node.id&&typeof isUsed==="function"&&isUsed(node.id))item.classList.add("used");
  const hasKids=node.children&&node.children.length;
  const arrow=document.createElement("span");arrow.className="arrow";arrow.textContent=hasKids?(depth===0?"▾":"▸"):"";
  item.appendChild(arrow);
@@ -1598,6 +1599,9 @@ async function copyCurrentNodeUrl(btn){
  if(!ok)ok=copyTextFallback(url);
  showCopyFeedback(btn,ok);
 }
+function usedDocs(){try{return JSON.parse(localStorage.getItem("usedDocs")||"{}")}catch(e){return{}}}
+function isUsed(id){return !!usedDocs()[id]}
+function usedBtnHtml(node){if(!node||!node.id||node.type==="folder")return "";const on=isUsed(node.id);return '<button type="button" id="usedBtn" class="usedBtn'+(on?" on":"")+'" data-used-id="'+esc(node.id)+'">'+(on?"사용함":"미사용")+"</button>"}
 function copyBtnHtml(node){
  const u=driveUrlFor(node);
  return '<button type="button" id="copyUrlBtn" title="구글 드라이브 URL 복사" aria-label="구글 드라이브 URL 복사" data-copy-url="'+esc(u)+'"></button><span class="copyToast" id="copyUrlToast" role="status" aria-live="polite"></span>';
@@ -1609,7 +1613,7 @@ function metaRowHtml(node,showToggle,on){
  const sb=(showToggle&&!on)?'<button type="button" id="sortBtn" data-sort="'+folderSort+'" title="'+sortLbl+'" aria-label="'+sortLbl+'" aria-pressed="'+(folderSort==="recent"?"true":"false")+'"></button>':"";
  const sw=showToggle?'<label class="switch" title="모아서 보기"><input type="checkbox" id="collectToggle" role="switch" aria-label="모아서 보기"'+(on?' checked':'')+'><span class="swTrack"></span></label>':"";
  const ctl=(vb||sw)?'<div class="metaCtl">'+sb+vb+sw+"</div>":"";
- return '<div class="metaRow"><div class="metaLeft">'+pathTrailHtml(node)+copyBtnHtml(node)+"</div>"+ctl+"</div>";
+ return '<div class="metaRow"><div class="metaLeft">'+pathTrailHtml(node)+copyBtnHtml(node)+usedBtnHtml(node)+"</div>"+ctl+"</div>";
 }
 function bindCollectToggle(node,on){
  const tg=document.querySelector("#collectToggle");if(!tg||!node)return;
@@ -1704,6 +1708,8 @@ async function openNode(node,keepScroll,force,opts){
  finally{updateBackBtn()}
 }
 $("#inner").addEventListener("click",e=>{
+ const ub=e.target.closest("#usedBtn");
+ if(ub){e.preventDefault();const o=usedDocs();if(o[ub.dataset.usedId])delete o[ub.dataset.usedId];else o[ub.dataset.usedId]=1;localStorage.setItem("usedDocs",JSON.stringify(o));const on=!!o[ub.dataset.usedId];ub.classList.toggle("on",on);ub.textContent=on?"사용함":"미사용";document.querySelectorAll('.item[data-id="'+ub.dataset.usedId+'"]').forEach(el=>el.classList.toggle("used",on));return}
  const cb=e.target.closest("#copyUrlBtn");
  if(cb){e.preventDefault();copyCurrentNodeUrl(cb);return}
  const pl=e.target.closest("[data-goto-id]");
