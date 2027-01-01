@@ -1424,12 +1424,12 @@ function sheetHtml(d,uid){
   +'<button class="chip" data-template="accordion">아코디언 표</button></div>'
   +'<div class="tabs" data-sheet-view="'+uid+'" style="display:none">'
   +'<button class="chip on" data-view="all">All</button>'
-  +'<button class="chip" data-view="group">플롯별 보기</button></div>'
+  +'<button class="chip" data-view="group">구분별 보기</button></div>'
   +'<div class="sheetBody" data-sheet-body="'+uid+'"></div></div>';
  return html;
 }
 function bindSheet(d,uid){
- const sheets=d.sheets||[];let tab=0,view="all",template="table";
+ const sheets=d.sheets||[];let tab=0,view=((sheets[0]&&sheets[0].rows&&sheets[0].rows[0])||[]).some(h=>String(h).trim()==="구분")?"group":"all",template="table";
  const body=document.querySelector('[data-sheet-body="'+uid+'"]');
  const viewBar=document.querySelector('[data-sheet-view="'+uid+'"]');
  const templateBar=document.querySelector('[data-sheet-template="'+uid+'"]');
