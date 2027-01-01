@@ -1642,8 +1642,9 @@ function leaveCollect(node){
  openNode(node);
 }
 
-function collectPref(id){try{return JSON.parse(localStorage.getItem("collectFolders")||"{}")[id]}catch(e){return false}}
-function setCollectPref(id,v){try{const o=JSON.parse(localStorage.getItem("collectFolders")||"{}");if(v)o[id]=1;else delete o[id];localStorage.setItem("collectFolders",JSON.stringify(o))}catch(e){}}
+const COLLECT_DEFAULT={"11SKEM9GEZkFWUKeHgPZ0iDO_RhRAUYUE":1};
+function collectPref(id){try{const o=JSON.parse(localStorage.getItem("collectFolders")||"{}");if(id in o)return o[id];return !!COLLECT_DEFAULT[id]}catch(e){return !!COLLECT_DEFAULT[id]}}
+function setCollectPref(id,v){try{const o=JSON.parse(localStorage.getItem("collectFolders")||"{}");o[id]=v?1:0;localStorage.setItem("collectFolders",JSON.stringify(o))}catch(e){}}
 function showCollect(d,node){
  /* v1.1 같은 이름 시트가 있는 폴더의 하위 문서(쪼개진 타임라인 문서 등)는 모아보기에서도 숨김 */
  const allItems=d.items||[];
