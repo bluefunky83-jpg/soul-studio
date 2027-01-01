@@ -1122,11 +1122,12 @@ function setOrig(url){
  if(url&&/^https:\/\//.test(url)){ob.style.display="";ob.onclick=()=>window.open(url,"_blank","noopener")}
  else{ob.style.display="none";ob.onclick=null}
 }
+function bindCheckboxes(){document.querySelectorAll(".docBody li,.docBody p").forEach(el=>{if(!/[□☐☑✓]/.test(el.textContent)||el.dataset.cb)return;el.dataset.cb="1";const key=(currentNode&&currentNode.id||"")+"|"+el.textContent.trim();let o={};try{o=JSON.parse(localStorage.getItem("docChecks")||"{}")}catch(e){}const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!o[key];cb.style.marginRight="6px";cb.onchange=()=>{let oo={};try{oo=JSON.parse(localStorage.getItem("docChecks")||"{}")}catch(e){}if(cb.checked)oo[key]=1;else delete oo[key];localStorage.setItem("docChecks",JSON.stringify(oo));el.style.opacity=cb.checked?.45:"";el.style.textDecoration=cb.checked?"line-through":""};el.innerHTML=el.innerHTML.replace(/[□☐☑]/,"");el.prepend(cb);if(cb.checked){el.style.opacity=.45;el.style.textDecoration="line-through"}})}
 function showDoc(d){
  setOrig(d.url);
  setPageTitle(d.title||(currentNode&&currentNode.name)||"");
  $("#inner").innerHTML=metaRowHtml(currentNode,false)+docMetaHtml(currentNode)+'<div class="docBody">'+renderMarkdown(cleanDocTitle(d.markdown||""))+"</div>";
- $("#doc").scrollTop=0;
+ bindCheckboxes();$("#doc").scrollTop=0;
 }
 const GROUP_COLS=["플롯","플롯 구분","구분","챕터","분류","그룹"];
 /* 시트 템플릿 설정: 열 이름으로 표시 열/제목 열/상세 열을 구분한다.
