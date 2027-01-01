@@ -1642,9 +1642,9 @@ function leaveCollect(node){
  openNode(node);
 }
 
-try{if(localStorage.getItem("collectReset1")!=="1"){localStorage.removeItem("collectFolders");localStorage.setItem("collectReset1","1")}}catch(e){}
-const COLLECT_DEFAULT={"11SKEM9GEZkFWUKeHgPZ0iDO_RhRAUYUE":1};
-function collectPref(id){try{const o=JSON.parse(localStorage.getItem("collectFolders")||"{}");if(id in o)return o[id];return !!COLLECT_DEFAULT[id]}catch(e){return !!COLLECT_DEFAULT[id]}}
+try{if(localStorage.getItem("collectReset2")!=="1"){localStorage.removeItem("collectFolders");localStorage.setItem("collectReset2","1")}}catch(e){}
+function collectDefault(id){const n=findTreeNode(id);return !!(n&&n._parent&&n._parent.id==="11SKEM9GEZkFWUKeHgPZ0iDO_RhRAUYUE")}
+function collectPref(id){try{const o=JSON.parse(localStorage.getItem("collectFolders")||"{}");if(id in o)return o[id];return collectDefault(id)}catch(e){return collectDefault(id)}}
 function setCollectPref(id,v){try{const o=JSON.parse(localStorage.getItem("collectFolders")||"{}");o[id]=v?1:0;localStorage.setItem("collectFolders",JSON.stringify(o))}catch(e){}}
 function showCollect(d,node){
  /* v1.1 같은 이름 시트가 있는 폴더의 하위 문서(쪼개진 타임라인 문서 등)는 모아보기에서도 숨김 */
