@@ -688,7 +688,7 @@ function renderTree(node,container,depth){
  node._arrowEl=arrow;node._kidsEl=kids||null;
  arrow.onclick=e=>{
   e.stopPropagation();
-  if(kids){const hid=kids.style.display==="none";kids.style.display=hid?"":"none";arrow.textContent=hid?"▾":"▸"}
+  if(kids){const hid=kids.style.display==="none";if(hid&&node._parent){(node._parent.children||[]).forEach(sib=>{if(sib!==node&&sib._kidsEl){sib._kidsEl.style.display="none";if(sib._arrowEl)sib._arrowEl.textContent="▸"}})}kids.style.display=hid?"":"none";arrow.textContent=hid?"▾":"▸"}
  };
  item.onclick=()=>{
   document.querySelectorAll(".item.sel").forEach(el=>el.classList.remove("sel"));item.classList.add("sel");
