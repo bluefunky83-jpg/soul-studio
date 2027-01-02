@@ -782,7 +782,9 @@ function renderTree(node,container,depth){
   if(kids){const hid=kids.style.display==="none";if(hid)openTreeFolder(node);else{kids.style.display="none";arrow.textContent="▸"}}
  };
  item.onclick=()=>{
+  const wasSel=item.classList.contains("sel");
   document.querySelectorAll(".item.sel").forEach(el=>el.classList.remove("sel"));item.classList.add("sel");
+  if(wasSel&&kids&&kids.style.display!=="none"){kids.style.display="none";arrow.textContent="▸";return}
   openNode(node);closeDrawer();
  };
  container.appendChild(wrap);
