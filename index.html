@@ -761,6 +761,10 @@ async function api(action,params){
  const r=await fetch(u.toString());if(!r.ok)throw new Error("HTTP "+r.status);
  const j=await r.json();if(j.error)throw new Error(j.error);return j;
 }
+function closeSiblingFolders(node){if(!node||!node._parent)return;(node._parent.children||[]).forEach(sib=>{if(sib!==node&&sib._kidsEl){sib._kidsEl.style.display="none";if(sib._arrowEl)sib._arrowEl.textContent="▸"}})}
+function openTreeFolder(node){if(!node||!node._kidsEl)return;closeSiblingFolders(node);node._kidsEl.style.display="";if(node._arrowEl&&node._arrowEl.textContent)node._arrowEl.textContent="▾"}
+function captureOpenFolderIds(){const ids=new Set();(function walk(n){if(!n)return;if(n.id&&n._kidsEl&&n._kidsEl.style.display!=="none")ids.add(n.id);(n.children||[]).forEach(walk)})(currentTree);return ids}
+function restoreOpenFolderIds(ids){if(!ids)return;(function walk(n){if(!n)return;if(n._kidsEl){const open=ids.has(n.id);n._kidsEl.style.display=open?"":"none";if(n._arrowEl&&n._arrowEl.textContent)n._arrowEl.textContent=open?"▾":"▸"}(n.children||[]).forEach(walk)})(currentTree)}
 function renderTree(node,container,depth){
  const wrap=document.createElement("div");wrap.className="node";
  const item=document.createElement("div");item.className="item";item.dataset.id=node.id||"";item.dataset.type=node.type||"";item.title=cleanName(node.name);if(node.id&&typeof isUsed==="function"&&isUsed(node.id))item.classList.add("used");
@@ -775,7 +779,7 @@ function renderTree(node,container,depth){
  node._arrowEl=arrow;node._kidsEl=kids||null;
  arrow.onclick=e=>{
   e.stopPropagation();
-  if(kids){const hid=kids.style.display==="none";if(hid&&node._parent){(node._parent.children||[]).forEach(sib=>{if(sib!==node&&sib._kidsEl){sib._kidsEl.style.display="none";if(sib._arrowEl)sib._arrowEl.textContent="▸"}})}kids.style.display=hid?"":"none";arrow.textContent=hid?"▾":"▸"}
+  if(kids){const hid=kids.style.display==="none";if(hid)openTreeFolder(node);else{kids.style.display="none";arrow.textContent="▸"}}
  };
  item.onclick=()=>{
   document.querySelectorAll(".item.sel").forEach(el=>el.classList.remove("sel"));item.classList.add("sel");
@@ -789,7 +793,7 @@ async function loadTree(force,keepCurrent){loadMasterTemplates();
  try{
   let tree;
   if(demoMode)tree=normalizeTreeSheets(DEMO_TREE);
-  else if(!force&&(tree=cacheGet("tree"))){tree=normalizeTreeSheets(tree);(async()=>{try{const t=normalizeTreeSheets((await api("tree")).tree);cacheSet("tree",t);if(demoMode)return;currentTree=t;$("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(t,null);computeLatestMods(t);renderTree(t,$("#tree"),0);renderRecent();markSelected(currentNode&&currentNode.id)}catch(e){}})()}
+  else if(!force&&(tree=cacheGet("tree"))){tree=normalizeTreeSheets(tree);(async()=>{try{const t=normalizeTreeSheets((await api("tree")).tree);cacheSet("tree",t);if(demoMode)return;const openIds=captureOpenFolderIds();currentTree=t;$("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(t,null);computeLatestMods(t);renderTree(t,$("#tree"),0);renderRecent();markSelected(currentNode&&currentNode.id);restoreOpenFolderIds(openIds)}catch(e){}})()}
   else{tree=normalizeTreeSheets((await api("tree",force?{fresh:1}:{})).tree);cacheSet("tree",tree)}
   currentTree=tree;
   $("#tree").innerHTML="";(function walk(n,par){n._parent=par;(n.children||[]).forEach(c=>walk(c,n))})(tree,null);computeLatestMods(tree);renderTree(tree,$("#tree"),0);renderRecent();
@@ -1067,8 +1071,7 @@ function revealNode(node){
  let n=node;
  while(n&&n._parent){
   const p=n._parent;
-  if(p._kidsEl)p._kidsEl.style.display="";
-  if(p._arrowEl&&p._arrowEl.textContent)p._arrowEl.textContent="▾";
+  openTreeFolder(p);
   n=p;
  }
 }
@@ -1080,7 +1083,7 @@ function markSelected(id){
  const n=findTreeNode(id);
  if(n){
   /* v0.8: 폴더를 열면 그 폴더 자신의 하위 목록(.kids)도 펼쳐 직계 항목이 바로 보이게 한다 */
-  if(n.type==="folder"&&n._kidsEl){n._kidsEl.style.display="";if(n._arrowEl&&n._arrowEl.textContent)n._arrowEl.textContent="▾"}
+  if(n.type==="folder")openTreeFolder(n);
  }
  if(window.innerWidth>760||$("#side").classList.contains("open")){
   const target=sideTab==="recent"?document.querySelector("#recentList .recentItem.sel"):hit;
@@ -1782,7 +1785,7 @@ function showCollect(d,node){
  bindCollectToggle(node,true);
  $("#doc").scrollTop=0;
 }
-function expandToNode(node){let cur=node&&node.id?findTreeNode(node.id):node;const chain=[];while(cur){chain.unshift(cur);cur=cur._parent}chain.forEach(n=>{if(n._kidsEl){n._kidsEl.style.display="";if(n._arrowEl)n._arrowEl.textContent="▾"}});markSelected(node&&node.id);const sel=document.querySelector(".item.sel");if(sel)sel.scrollIntoView({block:"nearest"})}
+function expandToNode(node){let cur=node&&node.id?findTreeNode(node.id):node;const chain=[];while(cur){chain.unshift(cur);cur=cur._parent}chain.forEach(n=>openTreeFolder(n));markSelected(node&&node.id);const sel=document.querySelector(".item.sel");if(sel)sel.scrollIntoView({block:"nearest"})}
 async function openNode(node,keepScroll,force,opts){
  opts=opts||{};
  /* v1.1 같은 이름의 형제 시트가 있으면 폴더 대신 시트를 연다 */
